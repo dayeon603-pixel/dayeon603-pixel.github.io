@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dayeon Kang — Portfolio</title>
-<meta name="description" content="Dayeon Kang: research and engineering portfolio. Machine metacognition, assistive hardware, civic systems. Every claim states what was built, what was only simulated and what is still a plan.">
-<meta property="og:title" content="Dayeon Kang — Portfolio">
-<meta property="og:description" content="Machine metacognition, assistive hardware, civic systems.">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{OGDESC}}">
 <meta property="og:type" content="profile">
-<meta property="og:url" content="https://dayeon603-pixel.github.io/">
+<meta property="og:url" content="{{OGURL}}">
 <meta property="og:image" content="https://dayeon603-pixel.github.io/img/me.jpg">
 <meta name="theme-color" content="#FDFAF6">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,6 +234,26 @@ footer a{color:var(--lavt);text-decoration:none;font-style:italic}
 .fpill.s-review{background:#E9E0FF;color:#5A4A96}
 .fpill.s-plan{background:var(--ghost);color:#6B6865}
 @media (max-width:620px){.fcol a{grid-template-columns:minmax(0,1fr)}.fnum{justify-self:start}}
+
+/* ---------- research page ---------- */
+.focus{display:block;margin-top:6px;font-size:clamp(.95rem,1.7vw,1.15rem);font-weight:500;
+  color:var(--lavt);letter-spacing:.005em}
+.lede.big{font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:600;color:var(--ink);margin-top:18px}
+.head h2 .with{display:block;margin-top:5px;font-size:.55em;font-weight:500;color:var(--grey)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wbench{margin-top:clamp(22px,3.6vh,38px);overflow-x:auto}
+.wbench table{width:100%;border-collapse:collapse;font-size:.95rem}
+.wbench thead th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--lavt);padding:0 14px 9px 0;border-bottom:1px solid var(--hair)}
+.wbench tbody th,.wbench tbody td{text-align:left;font-weight:400;vertical-align:top;
+  padding:12px 14px 12px 0;border-bottom:1px solid var(--hair);color:#4A4845}
+.wbench tbody th{font-weight:600;color:var(--ink);min-width:190px}
+.wbench tbody th a{color:inherit;text-decoration:none}
+.wbench tbody th a:hover{color:var(--navy)}
+.wbench .wnum{font-weight:700;color:var(--navy);white-space:nowrap}
+.wbench .wnum span{font-weight:400;color:var(--grey)}
+@media (max-width:700px){.wbench tbody td:nth-child(2){display:none}
+  .wbench thead th:nth-child(2){display:none}}
 </style>
 </head>
 <body>
@@ -242,7 +262,7 @@ footer a{color:var(--lavt);text-decoration:none;font-style:italic}
   <div class="rail-in">
     <a class="me" href="#top">Dayeon Kang</a>
     <nav aria-label="Sections">{{NAV}}</nav>
-    <div class="mark" aria-hidden="true">PORTFOLIO 2026</div>
+    <div class="mark" aria-hidden="true">{{MARK}}</div>
   </div>
 </header>
 <main id="top">

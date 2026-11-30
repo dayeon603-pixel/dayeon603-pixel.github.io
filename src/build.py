@@ -16,6 +16,7 @@ import meta
 
 SRC = Path(__file__).resolve().parent
 OUT = SRC.parent / "index.html"
+BASE = ""  # prefix for img/ paths; "../" for a page served from a subfolder
 
 INK, SUB, LAV, LAV2, LAV3, HAIR = "#2B2B2B", "#4A4845", "#8E8BC0", "#B5B5D5", "#D6D6E8", "#E6E2DC"
 FONT = "font-family:'IBM Plex Sans','IBM Plex Sans KR',system-ui,sans-serif"
@@ -29,13 +30,13 @@ SECTIONS = [
 NAV = [("glance", "At a glance"), ("about", "About"), ("research", "Research"), ("hardware", "Hardware"),
        ("ventures", "Ventures"), ("civic", "Civic"), ("papers", "Papers"),
        ("awards", "Awards"), ("contact", "Contact")]
-ORDER = ["metamirage", "temperature", "aegis", "ascent", "sps", "korean-pim", "arc", "nemotron"]
+ORDER = ["metamirage", "temperature", "aegis", "ascent", "sps", "korean-pim", "nemotron"]
 
 # RSI-facing field map: the discipline a reviewer would file each project under, with the
 # project ids in the order they should read. Every id here must exist in meta.P.
 FIELDS = [
     ("Machine learning and AI", "Benchmarks, calibration, world models, self-improvement",
-     ["metamirage", "temperature", "arc", "sps", "nemotron", "ascent"]),
+     ["metamirage", "temperature", "sps", "nemotron", "ascent"]),
     ("Health, medicine and access", "Prescribing safety, adherence, tactile reading",
      ["korean-pim", "olyak", "felt"]),
     ("Physical systems and engineering", "Thermal transport, cold chain, interfaces, swarms",
@@ -115,9 +116,6 @@ CHARTS = {
     "pim": lambda: bars([("Rules as written", 285, "285", False), ("Condition deleted", 892, "892", True)],
                         "People flagged by eight observable rules, 1,345 adults aged 65 or over. "
                         "Plotted from the submitted abstract.", "People flagged by eight rules"),
-    "arc": lambda: bars([("Seen games", 0.648, "0.648", True), ("5 unseen games", 0.088, "0.088", False)],
-                        "Changed-cell accuracy of the learned world model. Plotted from the results file "
-                        "in my ARC-AGI-3 work.", "World model changed-cell accuracy"),
     "nemo": lambda: bars([("Base model", 0.53, "0.53", False), ("Attention LoRA", 0.54, "0.54", False),
                           ("+ MLP, 4,000 rows", 0.60, "0.60", False), ("+ MLP, 9,500 rows", 0.72, "0.72", True)],
                          "Score by run, all scored after the deadline. Plotted from the public engineering log.",
@@ -231,7 +229,7 @@ def project(p: dict, body: str, n: int) -> str:
         figs.append(CHARTS[p["chart"]]())
     for f in p.get("figs", []):
         cls = "fg phone" if len(f) > 5 else "fg"
-        figs.append(figure(f'<img src="img/{f[0]}" width="{f[1]}" height="{f[2]}" loading="lazy" '
+        figs.append(figure(f'<img src="{BASE}img/{f[0]}" width="{f[1]}" height="{f[2]}" loading="lazy" '
                            f'alt="{html.escape(f[3])}">', f[4], cls))
     links = "".join(f'<a href="{u}" target="_blank" rel="noopener">{t} &rarr;</a>' for t, u in p.get("links", []))
     left = rows_from_panel(body)
@@ -277,13 +275,14 @@ def main() -> None:
       through all of it: does a system know when it is about to be wrong?</p>
     <div class="cover-cta">
       <a class="cta solid" href="#research">Read the work &rarr;</a>
+      <a class="cta ghost" href="research/">Research portfolio &rarr;</a>
       <a class="cta ghost" href="https://github.com/dayeon603-pixel" target="_blank" rel="noopener">GitHub</a>
       <a class="cta ghost" href="https://arbiter.company" target="_blank" rel="noopener">arbiter.company</a>
     </div>
     <p class="fine">Every entry below says what is built, what is only simulated and what is still a plan.<br>
       Nothing here is described as published unless it is.</p>
   </div>
-  <div class="portrait"><img src="img/me.jpg" width="900" height="1236" alt="Portrait of Dayeon Kang"></div>
+  <div class="portrait"><img src="{BASE}img/me.jpg" width="900" height="1236" alt="Portrait of Dayeon Kang"></div>
 </div>
 </section>'''
 
@@ -296,8 +295,11 @@ def main() -> None:
     toc_rows += [(s, l, f"{count[s]} projects &middot; {blurb[s]}") for s, l, _ in SECTIONS]
     toc_rows += [("papers", "Papers", f"{len(cv.PAPERS)} manuscripts, with their real status."),
                  ("awards", "Awards", f"{sum(len(v) for _, v in cv.HONORS)} honours in four groups."),
-                 ("contact", "Contact", "Email, GitHub, ORCID.")]
-    toc = "".join(f'<a href="#{i}"><span class="i">{n:02d}</span><div><b>{t}</b><span>{d}</span></div></a>'
+                 ("contact", "Contact", "Email, GitHub, ORCID."),
+                 ("research/", "Research portfolio",
+                  "A separate page: the work only, read as research.")]
+    toc = "".join(f'<a href="{i if "/" in i else "#" + i}">'
+                  f'<span class="i">{n:02d}</span><div><b>{t}</b><span>{d}</span></div></a>'
                   for n, (i, t, d) in enumerate(toc_rows, 1))
     at_glance = sheet("glance", "At a glance",
                       head("", "At a glance",
@@ -319,7 +321,7 @@ def main() -> None:
                   + rows_plain([(a, b) for a, b in cv.ABOUT_STEPS]
                                + [(a, b) for a, b in cv.LEADERSHIP])
                   + '<div class="figs">'
-                  + figure('<img src="img/me.jpg" width="900" height="1236" alt="Portrait of Dayeon Kang">',
+                  + figure(f'<img src="{BASE}img/me.jpg" width="900" height="1236" alt="Portrait of Dayeon Kang">',
                            "Seongnam, Korea. Chair of the Seongnam Youth Council since January 2025.")
                   + '</div></div>'
                   + strip([(str(len(cv.LEADERSHIP)), "roles"),
@@ -357,6 +359,13 @@ def main() -> None:
         secs.append(block)
 
     page = (SRC / "app_shell.html").read_text(encoding="utf-8")
+    page = page.replace("{{TITLE}}", "Dayeon Kang &mdash; Portfolio")
+    page = page.replace("{{DESC}}", "Dayeon Kang: research and engineering portfolio. Machine "
+                        "metacognition, assistive hardware, civic systems. Every claim states what "
+                        "was built, what was only simulated and what is still a plan.")
+    page = page.replace("{{OGDESC}}", "Machine metacognition, assistive hardware, civic systems.")
+    page = page.replace("{{OGURL}}", "https://dayeon603-pixel.github.io/")
+    page = page.replace("{{MARK}}", "PORTFOLIO 2026")
     page = page.replace("{{NAV}}", nav)
     page = page.replace("{{MAIN}}", "\n".join([cover, at_glance, contents, about] + secs + [papers, awards, contact]))
     OUT.write_text(page, encoding="utf-8")

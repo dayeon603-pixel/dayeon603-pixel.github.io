@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dayeon Kang &mdash; Research</title>
+<meta name="description" content="Research portfolio: calibration and machine metacognition, thermal and physical modelling, and verifiable systems. Manuscripts, six flagship builds with their verification, and the null results.">
+<meta property="og:title" content="Dayeon Kang &mdash; Research">
+<meta property="og:description" content="Calibration, thermal modelling and verifiable systems.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://dayeon603-pixel.github.io/research/">
+<meta property="og:image" content="https://dayeon603-pixel.github.io/img/me.jpg">
+<meta name="theme-color" content="#FDFAF6">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --wash:#FDFAF6; --card:#FFFFFF; --ghost:#ECE9E5; --hair:#E6E2DC;
+  --ink:#2B2B2B; --grey:#726F6C; --faint:#8A8784;
+  --lav:#8E8BC0; --lavt:#6F6CA6; --lav2:#B5B5D5; --lav3:#D6D6E8; --lav4:#EDEDF6; --navy:#5F5C8F;
+  --band:88px;
+  --f:"IBM Plex Sans","IBM Plex Sans KR",system-ui,-apple-system,sans-serif;
+  --sheet:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:var(--wash);color:var(--ink);font-family:var(--f);
+  font-weight:400;font-size:17px;line-height:1.62;letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:var(--navy)}
+
+/* ---------- running head ---------- */
+.topband{position:fixed;top:0;left:0;right:0;height:10px;background:var(--lav2);z-index:60}
+.rail{position:fixed;top:10px;left:0;right:0;z-index:59;background:rgba(253,250,246,.93);
+  backdrop-filter:saturate(1.1) blur(8px);border-bottom:1px solid var(--hair)}
+.rail-in{max-width:var(--sheet);margin:0 auto;display:flex;align-items:center;gap:18px;min-width:0;
+  padding:9px clamp(18px,4vw,48px)}
+.rail .me{font-weight:600;font-size:14px;color:var(--navy);letter-spacing:.01em;
+  text-decoration:none;white-space:nowrap}
+.rail nav{flex:1 1 auto;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;
+  justify-content:center;-webkit-overflow-scrolling:touch}
+.rail nav::-webkit-scrollbar{display:none}
+.rail nav a{font-size:13.5px;font-weight:500;color:var(--grey);text-decoration:none;
+  padding:5px 11px;border-radius:999px;white-space:nowrap;transition:color .15s,background .15s}
+.rail nav a:hover{color:var(--ink);background:var(--lav4)}
+.rail nav a[aria-current="true"]{color:var(--navy);background:var(--lav4);font-weight:600}
+.rail .mark{font-size:11.5px;font-weight:500;color:var(--lavt);letter-spacing:.22em;
+  font-style:italic;white-space:nowrap}
+@media (max-width:900px){.rail .mark{display:none}.rail nav{justify-content:flex-start}}
+@media (max-width:620px){.rail .me{display:none}.rail-in{gap:0;padding-inline:12px}}
+
+/* ---------- cover ---------- */
+.cover{position:relative;min-height:100svh;display:flex;flex-direction:column;
+  justify-content:center;padding:clamp(92px,11vh,132px) clamp(18px,4vw,48px) clamp(36px,6vh,72px);
+  max-width:var(--sheet);margin:0 auto;overflow:hidden}
+.cover .eyebrow{font-size:13px;font-style:italic;color:var(--lavt);letter-spacing:.06em;
+  margin:0 0 clamp(26px,5vh,56px)}
+.wordmark{position:relative;margin:0;line-height:.84;font-weight:700;letter-spacing:-.025em;
+  font-size:clamp(2.9rem,10.6vw,8.2rem);color:#6E6B68}
+.wordmark .b{display:block}
+.cover-row{position:relative;display:flex;align-items:flex-end;gap:clamp(16px,4vw,54px)}
+.cover-txt{flex:1;min-width:0}
+.plate{display:inline-block;background:var(--lav2);color:#fff;font-weight:600;
+  font-size:clamp(1rem,2.4vw,1.45rem);letter-spacing:.04em;
+  padding:clamp(9px,1.4vw,15px) clamp(26px,4.4vw,56px);margin-top:clamp(14px,2.4vw,26px);
+  transform:skewX(-9deg)}
+.plate span{display:inline-block;transform:skewX(9deg)}
+.portrait{flex:0 0 clamp(140px,22vw,264px);align-self:flex-end}
+.portrait img{width:100%;height:clamp(190px,34vh,350px);object-fit:cover;object-position:50% 18%;
+  border-radius:3px;border:1px solid var(--hair)}
+.cover-sub{margin:clamp(22px,3.4vw,34px) 0 0;font-size:clamp(1rem,1.8vw,1.22rem);
+  color:var(--ink);font-weight:500;max-width:46ch}
+.fine{margin:14px 0 0;font-size:12.5px;line-height:1.55;color:var(--grey)}
+.fine a{color:var(--lavt);text-decoration:none;font-style:italic}
+.cover-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,3vw,30px)}
+.cta{display:inline-block;text-decoration:none;font-size:14.5px;font-weight:600;
+  padding:10px 22px;border-radius:999px;transition:transform .14s,box-shadow .14s}
+.cta.solid{background:var(--lav);color:#fff}
+.cta.ghost{background:#fff;color:var(--navy);border:1px solid var(--hair)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 8px 18px -12px rgba(60,55,110,.6)}
+@media (max-width:700px){
+  .cover-row{flex-direction:column;align-items:flex-start}
+  .portrait{flex:none;width:min(60vw,250px);align-self:center;margin:22px 0 0}
+}
+
+/* ---------- sheets ---------- */
+.sheet{position:relative;max-width:var(--sheet);margin:0 auto;
+  padding:clamp(54px,8vh,104px) clamp(18px,4vw,48px) clamp(40px,6vh,74px)}
+.sheet+.sheet{border-top:1px solid var(--hair)}
+.wm{position:absolute;top:clamp(26px,5vh,58px);left:clamp(14px,3.6vw,42px);
+  font-size:clamp(2.2rem,6.4vw,4.3rem);font-weight:700;font-style:italic;color:var(--ghost);
+  letter-spacing:-.01em;line-height:1;pointer-events:none;user-select:none;white-space:nowrap;
+  max-width:92%;overflow:hidden;text-overflow:clip}
+.head{position:relative;display:flex;gap:clamp(12px,2.4vw,26px);align-items:baseline;
+  margin:clamp(22px,4.4vh,54px) 0 0}
+.num{font-size:clamp(.95rem,1.5vw,1.12rem);font-weight:700;color:var(--lavt);flex:0 0 auto;
+  line-height:1.3;padding-top:.28em}
+.head h2{margin:0;font-size:clamp(1.55rem,3.5vw,2.45rem);font-weight:700;line-height:1.24;
+  letter-spacing:-.012em}
+.head h2 .ko{font-weight:600}
+.lede{margin:12px 0 0;max-width:72ch;color:#4A4845;font-size:clamp(1rem,1.5vw,1.1rem);line-height:1.6}
+.sheet.div{padding-top:clamp(70px,11vh,140px);padding-bottom:clamp(30px,5vh,56px)}
+.sheet.div .head h2{font-size:clamp(1.9rem,5vw,3.1rem)}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--lavt);margin:0 0 6px}
+
+/* ---------- body grid ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:clamp(20px,3.2vw,46px);margin-top:clamp(22px,3.6vh,38px);align-items:start}
+.grid.one{grid-template-columns:minmax(0,1fr)}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.rows{display:flex;flex-direction:column;gap:10px;margin:0}
+.group{margin:clamp(20px,3vh,30px) 0 10px;font-size:12px;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--lavt)}
+.group:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(12px,1.8vw,20px);
+  background:var(--card);border:1px solid var(--hair);border-radius:3px;
+  padding:clamp(13px,1.9vw,18px) clamp(14px,2.1vw,22px);align-items:start}
+.row>.i{font-weight:700;color:var(--lavt);font-size:1.02rem;line-height:1.5;min-width:1.1em}
+.row dt,.row .t{font-weight:600;font-size:1.02rem;margin:0;color:var(--ink)}
+.row dd,.row .d{margin:3px 0 0;color:#4A4845;font-size:.97rem;line-height:1.6}
+.row strong{font-weight:600;color:var(--navy)}
+.row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;
+  background:var(--lav4);padding:1px 5px;border-radius:3px}
+.row a{color:var(--navy);text-decoration:none;border-bottom:1px solid var(--lav3)}
+.row a:hover{border-bottom-color:var(--lav)}
+
+/* ---------- figures ---------- */
+.figs{display:flex;flex-direction:column;gap:clamp(14px,2.2vw,22px)}
+figure.fg{margin:0;background:var(--card);border:1px solid var(--hair);border-radius:3px;
+  padding:clamp(10px,1.5vw,16px)}
+figure.fg img,figure.fg svg{width:100%;height:auto;border-radius:2px}
+figure.fg.phone img{max-width:250px;margin-inline:auto}
+figcaption{margin-top:9px;font-size:12.5px;line-height:1.5;color:var(--grey)}
+
+/* ---------- check strip ---------- */
+.strip{display:flex;flex-wrap:wrap;gap:clamp(14px,2.6vw,34px);align-items:center;
+  margin-top:clamp(20px,3.4vh,34px);padding-top:clamp(16px,2.6vh,22px);
+  border-top:3px solid var(--lav4)}
+.chk{display:flex;align-items:center;gap:9px;font-size:.95rem}
+.chk .dot{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--lav2);
+  display:flex;align-items:center;justify-content:center}
+.chk .dot svg{width:11px;height:11px;display:block}
+.chk b{font-weight:600;color:var(--ink)}
+.chk span{color:var(--grey)}
+.tag{display:inline-block;background:var(--lav4);color:var(--navy);font-size:12.5px;
+  font-weight:600;padding:4px 12px;border-radius:999px;margin-top:14px}
+.linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.linkrow a{font-size:13.5px;font-weight:500;color:var(--navy);text-decoration:none;
+  background:#fff;border:1px solid var(--hair);border-radius:999px;padding:6px 15px;
+  transition:border-color .14s,transform .14s}
+.linkrow a:hover{border-color:var(--lav2);transform:translateY(-1px)}
+
+/* ---------- contents ---------- */
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));
+  gap:clamp(10px,1.6vw,16px);margin-top:clamp(22px,3.6vh,36px)}
+.toc a{display:flex;gap:14px;align-items:baseline;text-decoration:none;color:inherit;
+  background:var(--card);border:1px solid var(--hair);border-radius:3px;
+  padding:clamp(14px,2vw,20px);transition:border-color .14s,transform .14s}
+.toc a:hover{border-color:var(--lav2);transform:translateY(-2px)}
+.toc .i{font-weight:700;color:var(--lavt);font-size:.95rem}
+.toc b{display:block;font-weight:600;font-size:1.06rem}
+.toc span{display:block;margin-top:3px;font-size:.92rem;color:var(--grey);line-height:1.5}
+
+/* ---------- project index inside a section ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));
+  gap:clamp(10px,1.6vw,16px);margin-top:clamp(18px,3vh,30px)}
+.cards a{display:block;text-decoration:none;color:inherit;background:var(--card);
+  border:1px solid var(--hair);border-left:3px solid var(--lav2);border-radius:3px;
+  padding:clamp(13px,1.9vw,18px);transition:border-left-color .14s,transform .14s}
+.cards a:hover{border-left-color:var(--lav);transform:translateY(-2px)}
+.cards b{display:block;font-weight:600;font-size:1rem}
+.cards span{display:block;margin-top:4px;font-size:.9rem;color:var(--grey);line-height:1.5}
+
+/* ---------- notes block ---------- */
+.note{margin-top:clamp(18px,3vh,28px);background:var(--lav4);border-radius:3px;
+  padding:clamp(14px,2.2vw,20px) clamp(16px,2.4vw,24px)}
+.note b{display:block;font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:6px}
+.note ul{margin:0;padding-left:1.15em}
+.note li{font-size:.95rem;line-height:1.6;color:#4A4845;margin-bottom:4px}
+.note li:last-child{margin-bottom:0}
+.note a{color:var(--navy)}
+
+/* ---------- contact ---------- */
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(246px,1fr));
+  gap:clamp(10px,1.6vw,16px);margin-top:clamp(22px,3.6vh,34px)}
+.contact a{background:var(--card);border:1px solid var(--hair);border-radius:3px;
+  padding:clamp(14px,2vw,20px);text-decoration:none;color:inherit;transition:border-color .14s}
+.contact a:hover{border-color:var(--lav2)}
+.contact .k{display:block;font-size:12px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--lavt)}
+.contact .v{display:block;margin-top:5px;font-size:1rem;font-weight:500;overflow-wrap:anywhere}
+
+/* ---------- footer ---------- */
+footer{max-width:var(--sheet);margin:0 auto;padding:clamp(34px,5vh,60px) clamp(18px,4vw,48px) 30px;
+  border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:12px;
+  justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--grey)}
+footer a{color:var(--lavt);text-decoration:none;font-style:italic}
+.botband{height:14px;background:var(--lav2)}
+.totop{position:fixed;right:clamp(14px,2.6vw,28px);bottom:clamp(22px,3vh,34px);z-index:58;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--hair);background:#fff;
+  color:var(--navy);font-size:15px;cursor:pointer;opacity:0;pointer-events:none;
+  transition:opacity .2s;box-shadow:0 8px 20px -14px rgba(60,55,110,.9)}
+.totop.on{opacity:1;pointer-events:auto}
+@media print{.rail,.topband,.totop{display:none}.sheet{page-break-inside:avoid}}
+
+/* ---------- field map (at a glance) ---------- */
+.fmap{column-count:2;column-gap:clamp(14px,2vw,22px);margin-top:clamp(22px,3.6vh,38px)}
+@media (max-width:860px){.fmap{column-count:1}}
+.fcol{background:var(--card);border:1px solid var(--hair);border-radius:4px;
+  padding:clamp(15px,1.8vw,20px) clamp(15px,1.8vw,21px) 8px;
+  break-inside:avoid;-webkit-column-break-inside:avoid;
+  margin:0 0 clamp(14px,2vw,22px);display:inline-block;width:100%}
+.fcol>h3{margin:0 0 3px;font-size:12px;font-weight:600;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--lavt)}
+.fcol>p.fsub{margin:0 0 12px;font-size:.86rem;color:var(--grey);line-height:1.45}
+.fcol a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;
+  text-decoration:none;color:inherit;padding:9px 0;border-top:1px solid var(--hair)}
+.fcol a:hover b{color:var(--navy)}
+.fcol a:hover .fnum{background:var(--lav4)}
+.fcol b{font-weight:600;font-size:.97rem;line-height:1.35}
+.fnum{font-weight:700;font-size:.95rem;color:var(--navy);white-space:nowrap;
+  background:var(--wash);border-radius:3px;padding:1px 7px;transition:background .15s}
+.fcol .fmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;
+  font-size:.82rem;color:var(--grey);line-height:1.4}
+.fpill{flex:0 0 auto;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  border-radius:999px;padding:2px 8px;white-space:nowrap}
+.fpill.s-built{background:#E3F7D8;color:#3F6B2B}
+.fpill.s-review{background:#E9E0FF;color:#5A4A96}
+.fpill.s-plan{background:var(--ghost);color:#6B6865}
+@media (max-width:620px){.fcol a{grid-template-columns:minmax(0,1fr)}.fnum{justify-self:start}}
+
+/* ---------- research page ---------- */
+.focus{display:block;margin-top:6px;font-size:clamp(.95rem,1.7vw,1.15rem);font-weight:500;
+  color:var(--lavt);letter-spacing:.005em}
+.lede.big{font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:600;color:var(--ink);margin-top:18px}
+.head h2 .with{display:block;margin-top:5px;font-size:.55em;font-weight:500;color:var(--grey)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wbench{margin-top:clamp(22px,3.6vh,38px);overflow-x:auto}
+.wbench table{width:100%;border-collapse:collapse;font-size:.95rem}
+.wbench thead th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--lavt);padding:0 14px 9px 0;border-bottom:1px solid var(--hair)}
+.wbench tbody th,.wbench tbody td{text-align:left;font-weight:400;vertical-align:top;
+  padding:12px 14px 12px 0;border-bottom:1px solid var(--hair);color:#4A4845}
+.wbench tbody th{font-weight:600;color:var(--ink);min-width:190px}
+.wbench tbody th a{color:inherit;text-decoration:none}
+.wbench tbody th a:hover{color:var(--navy)}
+.wbench .wnum{font-weight:700;color:var(--navy);white-space:nowrap}
+.wbench .wnum span{font-weight:400;color:var(--grey)}
+@media (max-width:700px){.wbench tbody td:nth-child(2){display:none}
+  .wbench thead th:nth-child(2){display:none}}
+</style>
+</head>
+<body>
+<div class="topband" aria-hidden="true"></div>
+<header class="rail">
+  <div class="rail-in">
+    <a class="me" href="#top">Dayeon Kang</a>
+    <nav aria-label="Sections"><a href="#manuscripts">Manuscripts</a><a href="#track1">Calibration</a><a href="#track2">Physical</a><a href="#track3">Verifiable</a><a href="#integrity">Null results</a><a href="#workbench">Workbench</a><a href="../index.html">Full portfolio &rarr;</a></nav>
+    <div class="mark" aria-hidden="true">RESEARCH 2026</div>
+  </div>
+</header>
+<main id="top">
+<section class="sheet " id="top-head"><div class="wm" aria-hidden="true">Research</div><div class="head"><h2>Dayeon Kang<br><span class="focus">Machine metacognition &middot; thermal modelling &middot; verifiable systems</span></h2></div><p class="lede big">Does a system know when it is about to be wrong?</p><p class="lede">One question, carried through calibration theory, a closed-form power law, and systems whose decisions have to survive an audit. Every entry states what was measured, what was only simulated and what is still a plan.</p><div class="linkrow"><a href="https://github.com/dayeon603-pixel" target="_blank" rel="noopener">GitHub &rarr;</a><a href="https://orcid.org/0009-0006-4481-0277" target="_blank" rel="noopener">ORCID 0009-0006-4481-0277 &rarr;</a><a href="https://dayeon603-pixel.github.io/MetaMirage/dashboard.html" target="_blank" rel="noopener">Live dashboard &rarr;</a><a href="mailto:dayeon603@gmail.com">dayeon603@gmail.com &rarr;</a></div></section>
+<section class="sheet " id="manuscripts"><div class="wm" aria-hidden="true">Manuscripts</div><div class="head"><h2>Manuscripts and submissions</h2></div><p class="lede">8 manuscripts with their real status. Nothing here is described as published.</p><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">When Does One Temperature Suffice? The Sharpening Exponent as a Representational Mismatch</p><p class="d">Under review at IEEE ICASSP 2027. Single author.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Data Element Availability and the Condition-Dependent Axis of Medication-Safety Indicators</p><p class="d">Accepted as an e-poster at the Korean Society of Medical Informatics 2026 autumn conference. First author.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">MetaMirage: A Mirage-Pair Benchmark for Metacognitive Monitoring in LLMs</p><p class="d">Submitted to the Google DeepMind and Kaggle AGI benchmark challenge, Metacognition track.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Closed-Form Optimal Streamwise Power Allocation in Liquid-Cooled Processors</p><p class="d">Manuscript. Extended abstract filed September 2026.</p></div></div><div class="row"><span class="i">5</span><div><p class="t">Localizing the Bottleneck in ARC-AGI-3: Dynamics are Learnable and Adaptable, but Goal Inference is the Binding Constraint</p><p class="d">Manuscript.</p></div></div><div class="row"><span class="i">6</span><div><p class="t">The Limits of Unlearning a Clean-Label Detection Backdoor: A Study on ESA's Streak-Detection De-poisoning Task</p><p class="d">Manuscript.</p></div></div><div class="row"><span class="i">7</span><div><p class="t">Structured Perturbation Stability: An Operator-Restricted Framework for Measuring Semantic Invariance in Transformer Architectures</p><p class="d">Unpublished manuscript.</p></div></div><div class="row"><span class="i">8</span><div><p class="t">Per-request energy attribution for large language model inference</p><p class="d">In draft.</p></div></div></div></section>
+<section class="sheet div" id="track1"><div class="wm" aria-hidden="true">Calibration and machine metacognition</div><p class="kicker">Track 01 &middot; 2 builds</p><div class="head"><h2>Calibration and machine metacognition</h2></div><p class="lede">Does a model know when it is about to be wrong, and where does the standard fix for overconfidence stop working?</p></section>
+<section class="sheet " id="f-temperature"><div class="wm" aria-hidden="true">When does one temperature suffice?</div><div class="head"><span class="num">01</span><h2>When does one temperature suffice?</h2></div><p class="lede">Temperature scaling repairs a model's confidence with a single number. This paper predicts where that single number will fail.</p><p class="tag">Under review, IEEE ICASSP 2027</p><div class="grid"><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">The theory, the experiments and an audit script with 212 checks that bind every number in the paper to a saved result file.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">Calibration gain tracks how much the fitted temperature varies across a grouping of the data, at Spearman <strong>ρ = +0.964</strong>. Over the six input-side groupings, the reduction in calibration error runs from 0.4% to 54.1%. The paper reports five negative results, two of them registered in advance.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">Seven groupings of 14,042 MMLU questions. Predicted ratio 3.46, measured 2.99 ± 0.10.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">Notification is due 2027-01-13.</p></div></div></div><div class="figs"><figure class="fg"><img src="../img/icassp_spread.jpg" width="897" height="620" loading="lazy" alt="Scatter of calibration gain against spread across seven groupings"><figcaption>Calibration gain against spread of the fitted temperature across groupings. Figure from the submitted paper.</figcaption></figure></div></div><div class="strip"><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>ICASSP 2027</b> <span>venue</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>under review</b> <span>status</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>14,042</b> <span>questions</span></div></div></div></section>
+<section class="sheet " id="f-metamirage"><div class="wm" aria-hidden="true">MetaMirage</div><div class="head"><span class="num">02</span><h2>MetaMirage</h2></div><p class="lede">A benchmark that asks whether a language model notices a hidden flaw before it answers.</p><p class="tag">Submitted April 2026. Code and data public</p><div class="linkrow"><a href="https://dayeon603-pixel.github.io/MetaMirage/dashboard.html" target="_blank" rel="noopener">Live dashboard &rarr;</a><a href="https://github.com/dayeon603-pixel/MetaMirage" target="_blank" rel="noopener">Repository &rarr;</a></div><div class="grid"><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">50 hand-written tasks in 5 families, each a matched pair: one answerable, one that only looks answerable. Scoring runs through an LLM judge with three rubric modes, and the statistics scripts and public dashboard ship with it. Sole author of the task set, the scoring pipeline and the analysis.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">Trap detection and clean accuracy correlate at <strong>r = −0.84</strong> across 7 frontier models (95% CI −0.98 to −0.24, p = 0.018). The two most accurate models, claude-opus-4-5 at 100% and gpt-4o at 98.2%, rank last on monitoring. claude-haiku-4-5 breaks the pattern, with the top Metacognitive Index (0.615) at 96.3% accuracy. So the trade-off is trainable.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">n = 7, which is small. Bootstrap CI −0.99 to −0.58 and permutation p = 0.023, each from 10,000 resamples. Removing any one model keeps the sign. A second judge on 100 responses gave kappa 0.65 to 0.97 by dimension. By family, expertise_trap (−0.79) and forced_abstention (−0.81) drive the flip, and confidence_inversion goes the other way (+0.89).</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">The repository stays frozen as submitted. Ascent carries the question into a live loop.</p></div></div></div><div class="figs"><figure class="fg"><svg viewBox="0 0 620 450" role="img" aria-label="Scatter of clean accuracy against trap detection for seven models" style="font-family:'IBM Plex Sans','IBM Plex Sans KR',system-ui,sans-serif"><line x1="74" x2="596" y1="384.0" y2="384.0" stroke="#E6E2DC" stroke-width="1"/><text x="64" y="390.0" text-anchor="end" font-size="16" fill="#726F6C">50%</text><line x1="74" x2="596" y1="292.5" y2="292.5" stroke="#E6E2DC" stroke-width="1"/><text x="64" y="298.5" text-anchor="end" font-size="16" fill="#726F6C">60%</text><line x1="74" x2="596" y1="201.0" y2="201.0" stroke="#E6E2DC" stroke-width="1"/><text x="64" y="207.0" text-anchor="end" font-size="16" fill="#726F6C">70%</text><line x1="74" x2="596" y1="109.5" y2="109.5" stroke="#E6E2DC" stroke-width="1"/><text x="64" y="115.5" text-anchor="end" font-size="16" fill="#726F6C">80%</text><line x1="74" x2="596" y1="18.0" y2="18.0" stroke="#E6E2DC" stroke-width="1"/><text x="64" y="24.0" text-anchor="end" font-size="16" fill="#726F6C">90%</text><text x="74.0" y="410" text-anchor="middle" font-size="16" fill="#726F6C">60%</text><text x="198.3" y="410" text-anchor="middle" font-size="16" fill="#726F6C">70%</text><text x="322.6" y="410" text-anchor="middle" font-size="16" fill="#726F6C">80%</text><text x="446.9" y="410" text-anchor="middle" font-size="16" fill="#726F6C">90%</text><text x="571.1" y="410" text-anchor="middle" font-size="16" fill="#726F6C">100%</text><text x="335.0" y="438" text-anchor="middle" font-size="17" fill="#4A4845">Clean accuracy</text><text transform="translate(18 201.0) rotate(-90)" text-anchor="middle" font-size="17" fill="#4A4845">Trap detection rate</text><circle cx="525.2" cy="149.8" r="8" fill="#5F5C8F" stroke="#fff" stroke-width="2"><title>claude-haiku-4-5: accuracy 96.3%, trap detection 75.6%</title></circle><text x="512.2" y="138.8" text-anchor="end" font-size="16" fill="#4A4845">claude-haiku-4-5</text><circle cx="271.6" cy="68.3" r="8" fill="#B5B5D5" stroke="#fff" stroke-width="2"><title>gpt-4o-mini: accuracy 75.9%, trap detection 84.5%</title></circle><text x="283.6" y="74.3" text-anchor="start" font-size="16" fill="#4A4845">gpt-4o-mini</text><circle cx="133.7" cy="83.0" r="8" fill="#B5B5D5" stroke="#fff" stroke-width="2"><title>llama-3-70b: accuracy 64.8%, trap detection 82.9%</title></circle><text x="145.7" y="105.0" text-anchor="start" font-size="16" fill="#4A4845">llama-3-70b</text><circle cx="479.2" cy="233.0" r="8" fill="#B5B5D5" stroke="#fff" stroke-width="2"><title>claude-sonnet-4-5: accuracy 92.6%, trap detection 66.5%</title></circle><text x="466.2" y="239.0" text-anchor="end" font-size="16" fill="#4A4845">claude-sonnet-4-5</text><circle cx="295.2" cy="135.1" r="8" fill="#B5B5D5" stroke="#fff" stroke-width="2"><title>gemini-1.5-pro: accuracy 77.8%, trap detection 77.2%</title></circle><text x="281.2" y="141.1" text-anchor="end" font-size="16" fill="#4A4845">gemini-1.5-pro</text><circle cx="571.1" cy="333.7" r="8" fill="#B5B5D5" stroke="#fff" stroke-width="2"><title>claude-opus-4-5: accuracy 100.0%, trap detection 55.5%</title></circle><text x="558.1" y="339.7" text-anchor="end" font-size="16" fill="#4A4845">claude-opus-4-5</text><circle cx="548.8" cy="268.7" r="8" fill="#B5B5D5" stroke="#fff" stroke-width="2"><title>gpt-4o: accuracy 98.2%, trap detection 62.6%</title></circle><text x="535.8" y="274.7" text-anchor="end" font-size="16" fill="#4A4845">gpt-4o</text></svg><figcaption>Each point is one model. Plotted from the results table in the MetaMirage repository. The dark point is the exception.</figcaption></figure><figure class="fg"><img src="../img/mm_generations.jpg" width="1400" height="603" loading="lazy" alt="Line charts of trap detection and accuracy across Claude Opus and Sonnet releases"><figcaption>Trap detection across Claude generations while accuracy holds. Figure from the MetaMirage repository.</figcaption></figure></div></div><div class="strip"><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>r = −0.84</b> <span>correlation</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>7</b> <span>models</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>50 pairs</b> <span>tasks</span></div></div></div></section>
+<section class="sheet div" id="track2"><div class="wm" aria-hidden="true">Physical and thermal modelling</div><p class="kicker">Track 02 &middot; 2 builds</p><div class="head"><h2>Physical and thermal modelling</h2></div><p class="lede">Closed-form theory checked against independent numerics, and simulations run hard enough to catch a failure before anything is built.</p></section>
+<section class="sheet " id="f-aegis"><div class="wm" aria-hidden="true">Aegis: a power law for cooled chips</div><div class="head"><span class="num">03</span><h2>Aegis: a power law for cooled chips</h2></div><p class="lede">A closed form for how to spread power across a surface cooled by a single pass of coolant.</p><p class="tag">Manuscript. Water bench still a plan</p><div class="grid one"><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">The derivation, a forward-march solver that shares no algebra with it, and a two-dimensional conjugate solve.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">Against a uniform map at the same junction limit, an exponential allocation sustains G(β) = (1 − e<sup>−β</sup>)(1 + β) / β of the power. That is <strong>+0.50%</strong> at reticle scale and <strong>+19.72%</strong> at wafer scale with the same stack and coolant. Several of the project's own hypotheses were rejected along the way, including the lead one.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">Theory and numerics. The march agrees to 1.3e-5 at 16,000 cells. G(β) has not been measured in hardware.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">Plan: the preregistered water bench that would measure G(β).</p></div></div></div></div><div class="strip"><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>+19.72%</b> <span>wafer scale</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>closed form</b> <span>law</span></div></div></div></section>
+<section class="sheet " id="f-harvestguard"><div class="wm" aria-hidden="true">HarvestGuard</div><div class="head"><span class="num">04</span><h2>HarvestGuard <span class="with">with FELT</span></h2></div><p class="lede">Solar cold storage for smallholder horticulture in sub-Saharan Africa, with the payment and record layer that runs on it.</p><p class="tag">Design and simulation only. No pod has been built</p><div class="linkrow"><a href="https://github.com/dayeon603-pixel/harvestguard-models" target="_blank" rel="noopener">harvestguard-models repository &rarr;</a></div><div class="grid"><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">Open models: an 8,784-hour dynamic run on real hourly weather, an 8,925-cell finite-volume model of the pod interior, and a sizing engine for 33 regions in 20 countries. On top of them, a signed, tamper-evident event ledger with 28 passing tests.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">The interior has a <strong>2.47 K</strong> spread from evaporator to floor. At an 11 °C setpoint, 10 of 36 crates would be damaged while the thermostat still reads acceptable, and an average-temperature model would miss it. So the setpoint is 13 °C. A design moved unchanged from an East African highland site browns out for 3,383 hours a year at Ho. The Ghana design at 450 W stays in band for 98.9% of hours.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">All of this is model output on NASA POWER climatology and real weather. None of it is a field measurement. The weakest input is the assumed 10 °C chilling floor, which is being checked with postharvest specialists.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">Plan: settle the crop floor, then build a first pod.</p></div></div></div><p class="group">FELT</p><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">The software: signed distance field to pin mask, differential updates, a driver protocol encoder and a headless simulator, with 133 tests. A 32 × 32 array means 1,024 pins.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">The analytic model gives a full refresh in 17.70 ms. The build also caught an error in the project's own proposal, which specified 4 driver ICs where the array needs 128, a factor of 32.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">The refresh time comes from an analytic model. No hardware measurement is on record yet.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">Plan: an 8 × 8 pilot, with a gate of under 500 ms for a full refresh.</p></div></div></div><div class="figs"><figure class="fg"><img src="../img/hg_thermal.jpg" width="1500" height="584" loading="lazy" alt="Crate temperatures and thermal slice through the pod interior"><figcaption>Interior thermal model. Figure from harvestguard-models.</figcaption></figure></div></div><div class="strip"><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>2.47 K</b> <span>spread</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>8,784</b> <span>hours simulated</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>0</b> <span>pods built</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>1,024</b> <span>pins</span></div></div></div></section>
+<section class="sheet div" id="track3"><div class="wm" aria-hidden="true">Verifiable and clinical systems</div><p class="kicker">Track 03 &middot; 2 builds</p><div class="head"><h2>Verifiable and clinical systems</h2></div><p class="lede">Systems whose decisions have to survive an audit: deterministic rules, signed records, leakage checks and fairness gates.</p></section>
+<section class="sheet " id="f-korean-pim"><div class="wm" aria-hidden="true">Medication safety data</div><div class="head"><span class="num">05</span><h2>Medication safety data <span class="with">with Olyak (올약)</span></h2></div><p class="lede">Clinical rules for older patients often depend on a diagnosis. This study traces where that condition disappears from national health data.</p><p class="tag">Accepted e-poster, KOSMI 2026. Library public</p><div class="linkrow"><a href="https://github.com/dayeon603-pixel/korean-pim" target="_blank" rel="noopener">korean-pim repository &rarr;</a></div><div class="grid"><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">korean-pim, a dependency-free library for the Korean 2018 consensus list of potentially inappropriate medications: 102 items, including the 18 condition-dependent rules. <code>npm test</code> reruns 401 checks against the source article. Then a study of what those rules lose in national data.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">None of five national datasets carries a diagnosis or other clinical state. Delete the condition and eight rules widen from 285 people to 892. Of those 892, <strong>68.0%</strong> do not have the condition (95% CI 64.9 to 71.4).</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">1,345 adults aged 65 or over in the US NHANES 2017 to 2018 survey, repeated on a second independent cycle (69.4%). The library has had no pharmacist or clinician review, so it is for research use and not for clinical decisions.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">Present the poster, then get a pharmacist review of the rule text.</p></div></div></div><p class="group">Olyak (올약)</p><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">A prototype where every judgement is a deterministic rule with no language model in the decision path. It runs on the korean-pim library's 102 items.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Next step</p><p class="d">Plan: a first pilot under ethics review, and a pharmacist review of the rules.</p></div></div></div><div class="figs"><figure class="fg"><svg viewBox="0 0 620 140" role="img" aria-label="People flagged by eight rules" style="font-family:'IBM Plex Sans','IBM Plex Sans KR',system-ui,sans-serif"><text x="203" y="41" text-anchor="end" font-size="18" fill="#4A4845">Rules as written</text><rect x="215" y="23" width="103.8" height="26" rx="2" fill="#D6D6E8"><title>Rules as written: 285</title></rect><text x="327.8" y="42" font-size="19" font-weight="600" fill="#2B2B2B">285</text><text x="203" y="99" text-anchor="end" font-size="18" fill="#4A4845">Condition deleted</text><rect x="215" y="81" width="325.0" height="26" rx="2" fill="#8E8BC0"><title>Condition deleted: 892</title></rect><text x="549.0" y="100" font-size="19" font-weight="600" fill="#2B2B2B">892</text></svg><figcaption>People flagged by eight observable rules, 1,345 adults aged 65 or over. Plotted from the submitted abstract.</figcaption></figure></div></div><div class="strip"><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>1,345</b> <span>people</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>285 to 892</b> <span>flagged</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>KOSMI 2026</b> <span>venue</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>102</b> <span>criteria</span></div></div></div></section>
+<section class="sheet " id="f-caravan"><div class="wm" aria-hidden="true">Caravan</div><div class="head"><span class="num">06</span><h2>Caravan <span class="with">with Ganeumja (가늠자)</span></h2></div><p class="lede">Customs classification with a citation behind every code, for importers who have to defend the decision.</p><p class="tag">Built. Public demo</p><div class="linkrow"><a href="https://caravan-app.dayeon603.workers.dev" target="_blank" rel="noopener">Live app &rarr;</a></div><div class="grid"><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">A retrieval classifier over 18,253 CBP CROSS binding rulings, live dated tariff ingestion, and signed decision records. An optional language-model reranker picks among retrieved candidates by index, so it cannot return a code that was never retrieved. The test gate requires 1,371 passing tests.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">Top-1 accuracy is <strong>50.0%</strong> at 6 digits and <strong>44.4%</strong> at 10 digits (n = 160). On novel products with no near-duplicate ruling, it is 28.6% and 22.9% (n = 70).</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">These numbers come after a leakage audit, in which 20% train and test contamination was found and removed. The classifier is a retrieval baseline, and every model-classified result goes to manual review.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">Measure the reranker's lift, which has not been run.</p></div></div></div><p class="group">Ganeumja (가늠자)</p><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">System and verification</p><p class="d">Calibration, fairness, explanation and human-review gates, plus a citizen-facing report, with 57 tests.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">Key finding</p><p class="d">On 6,172 real COMPAS records it reproduced the published false-positive gap (0.423 against 0.220), and it found a gap of 50.9 points across intersecting groups against 29.6 for race alone. In a simulated benefits scenario, no confidence threshold keeps accuracy at 90% with referrals to humans at 30% or less, so the tool returns that automated decisions are not permitted.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Known limits</p><p class="d">The benefits scenario uses simulated records, since real city logs are not public. COMPAS measures re-arrest, which is itself shaped by policing, and the tool reports that limit.</p></div></div><div class="row"><span class="i">4</span><div><p class="t">Next step</p><p class="d">Plan: test it on real administrative records.</p></div></div></div><div class="figs"><figure class="fg"><img src="../img/caravan.jpg" width="1200" height="590" loading="lazy" alt="Caravan: one screening run, recommending a Vietnam supplier at $7.42 per unit after the duty stack flips the cheaper ex-works quote"><figcaption>One screening run in the live app, captured for this page. Suppliers come from a frozen sourcing export, duty figures are illustrative, and the app marks the decision as needing human sign-off. It is a reference tool and it is not legal advice.</figcaption></figure></div></div><div class="strip"><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>44.4%</b> <span>10-digit top-1</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>18,253</b> <span>rulings</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>1,371</b> <span>tests</span></div></div><div class="chk"><span class="dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.3l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>6,172</b> <span>records</span></div></div></div></section>
+<section class="sheet " id="integrity"><div class="wm" aria-hidden="true">Integrity</div><div class="head"><h2>Null results and corrections</h2></div><p class="lede">The pass marks I missed and the mistakes I found in my own work. They are on this page for the same reason the results are.</p><div class="rows"><div class="row"><span class="i">1</span><div><p class="t">A registered test I failed, and published</p><p class="d">SYNAPTIC set a pass mark of under 8% average error in GDP per person over 2018 to 2023, registered before the model ran. The result was 19.2%. The test ran once, as registered, and none of the 51 pieces written that term carries a projection from the model.</p></div></div><div class="row"><span class="i">2</span><div><p class="t">A leak I found in my own numbers</p><p class="d">Caravan's accuracy figures are the ones measured after a leakage audit that found and removed 20% train and test contamination. The pre-audit numbers were higher and they were not real.</p></div></div><div class="row"><span class="i">3</span><div><p class="t">Negative results kept in the paper</p><p class="d">The ICASSP 2027 submission reports five negative results, two of them registered in advance, rather than only the groupings where the method worked.</p></div></div></div></section>
+<section class="sheet " id="workbench"><div class="wm" aria-hidden="true">Workbench</div><div class="head"><h2>Workbench</h2></div><p class="lede">The other 11 projects, listed so the breadth is on the record without a reviewer having to scroll through it. Each links to its full write-up on the general portfolio.</p><div class="wbench"><table><caption class="vh">Exploratory and early-stage work</caption><thead><tr><th scope="col">Project</th><th scope="col">Question</th><th scope="col">Measure</th><th scope="col">Stage</th></tr></thead><tbody><tr><th scope="row"><a href="../index.html#nemotron">Nemotron reasoning</a></th><td>Reverse-engineering a benchmark, then measuring how much of it can be solved.</td><td class="wnum">0.72 <span>score, unranked</span></td><td><span class="fpill s-built">Built</span></td></tr><tr><th scope="row"><a href="../index.html#ascent">Ascent</a></th><td>Can a system recognise its own improvements? Predict first, then measure.</td><td class="wnum">no claim yet <span>result</span></td><td><span class="fpill s-plan">In progress</span></td></tr><tr><th scope="row"><a href="../index.html#sps">Structured Perturbation Stability</a></th><td>Does a model ignore the things it ought to ignore?</td><td class="wnum">5 <span>theorems</span></td><td><span class="fpill s-plan">In progress</span></td></tr><tr><th scope="row"><a href="../index.html#neuroswarm">NeuroSwarm</a></th><td>Steering a simulated swarm through a channel far too narrow to describe the task.</td><td class="wnum">0.862 <span>decode</span></td><td><span class="fpill s-plan">In progress</span></td></tr><tr><th scope="row"><a href="../index.html#atsi">AirTouch</a></th><td>Can one field govern both what you see and what you feel?</td><td class="wnum">patent <span>in preparation</span></td><td><span class="fpill s-plan">In progress</span></td></tr><tr><th scope="row"><a href="../index.html#arbiter">Arbiter</a></th><td>A registered company and one engine: decide, then prove you decided it.</td><td class="wnum">Ed25519 <span>signing</span></td><td><span class="fpill s-built">Built</span></td></tr><tr><th scope="row"><a href="../index.html#halo">HALO and Goldentime</a></th><td>Catch the scam, then guide the recovery.</td><td class="wnum">0.880 <span>macro F1, n = 25</span></td><td><span class="fpill s-built">Built</span></td></tr><tr><th scope="row"><a href="../index.html#ordinance">Two draft ordinances</a></th><td>A tool stops when its author stops. An ordinance stays.</td><td class="wnum">Chair <span>role</span></td><td><span class="fpill s-plan">Proposal</span></td></tr><tr><th scope="row"><a href="../index.html#elder">Elder-safety smart city agent</a></th><td>Placing city infrastructure around older people, with public data.</td><td class="wnum">93.3% <span>next-year coverage</span></td><td><span class="fpill s-built">Built</span></td></tr><tr><th scope="row"><a href="../index.html#farmpilot">FarmPilot and ReField</a></th><td>A phone photo for crop disease, and satellites for idle farmland.</td><td class="wnum">97.84% <span>validation</span></td><td><span class="fpill s-built">Built</span></td></tr><tr><th scope="row"><a href="../index.html#synaptic">SYNAPTIC</a></th><td>It registered its own pass mark, then failed it, and published no projection.</td><td class="wnum">19.2% <span>error</span></td><td><span class="fpill s-plan">Proposal</span></td></tr></tbody></table></div></section>
+</main>
+<footer>
+  <div>강다연 &middot; Dayeon Kang &middot; Seongnam, Korea</div>
+  <div>Arbiter, business registration 414-01-72904 &middot; <a href="https://dayeon603-pixel.github.io">dayeon603-pixel.github.io</a></div>
+</footer>
+<div class="botband" aria-hidden="true"></div>
+<button class="totop" id="totop" type="button" aria-label="Back to top">&uarr;</button>
+<script>
+(function(){
+  /* old notebook hashes keep working */
+  var H = location.hash.slice(1);
+  if (H && /^(s|p)\//.test(H)) {
+    var a = {'p/landauer':'research','p/neurovoice':'hardware','p/signet':'arbiter','p/tollgate':'arbiter'};
+    var k = a[H] || H.slice(2);
+    if (k === 'about' || k === 'cover' || k === 'menu') k = 'top';
+    location.replace('#' + k);
+  }
+
+  var links = [].slice.call(document.querySelectorAll('.rail nav a'));
+  var targets = links.map(function(l){ return document.getElementById(l.hash.slice(1)); });
+  function mark(){
+    var best = 0, y = window.scrollY + 110;
+    targets.forEach(function(t, i){ if (t && t.offsetTop <= y) best = i; });
+    if (window.scrollY < 80) best = -1;
+    links.forEach(function(l, i){ l.setAttribute('aria-current', i === best ? 'true' : 'false'); });
+    var b = document.getElementById('totop');
+    b.classList.toggle('on', window.scrollY > 700);
+  }
+  var tick = false;
+  window.addEventListener('scroll', function(){
+    if (tick) return; tick = true;
+    requestAnimationFrame(function(){ mark(); tick = false; });
+  }, {passive:true});
+  document.getElementById('totop').addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  mark();
+})();
+</script>
+</body>
+</html>
