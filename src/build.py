@@ -26,10 +26,25 @@ SECTIONS = [
     ("ventures", "Ventures", "Software that has to survive being wrong in public."),
     ("civic", "Civic", "Work that only counts once it is written into a rule the city keeps."),
 ]
-NAV = [("about", "About"), ("research", "Research"), ("hardware", "Hardware"),
+NAV = [("glance", "At a glance"), ("about", "About"), ("research", "Research"), ("hardware", "Hardware"),
        ("ventures", "Ventures"), ("civic", "Civic"), ("papers", "Papers"),
        ("awards", "Awards"), ("contact", "Contact")]
 ORDER = ["metamirage", "temperature", "aegis", "ascent", "sps", "korean-pim", "arc", "nemotron"]
+
+# RSI-facing field map: the discipline a reviewer would file each project under, with the
+# project ids in the order they should read. Every id here must exist in meta.P.
+FIELDS = [
+    ("Machine learning and AI", "Benchmarks, calibration, world models, self-improvement",
+     ["metamirage", "temperature", "arc", "sps", "nemotron", "ascent"]),
+    ("Health, medicine and access", "Prescribing safety, adherence, tactile reading",
+     ["korean-pim", "olyak", "felt"]),
+    ("Physical systems and engineering", "Thermal transport, cold chain, interfaces, swarms",
+     ["aegis", "harvestguard", "atsi", "neuroswarm"]),
+    ("Deployed and civic systems", "Software in public, and rules the city keeps",
+     ["caravan", "halo", "arbiter", "ordinance", "elder", "ganeumja", "farmpilot", "synaptic"]),
+]
+STATUS = {"t-built": ("Built", "s-built"), "t-review": ("Under review", "s-review"),
+          "t-plan": ("In progress", "s-plan"), "t-prop": ("Proposal", "s-plan")}
 
 ALSO = {
     "research": ("Also in progress", [
@@ -159,6 +174,37 @@ def rows_grouped(groups: list[tuple[str, list[tuple[str, str]]]]) -> str:
     return "".join(out)
 
 
+def glance() -> str:
+    """One screen that files every project under a discipline, with its headline number.
+
+    Numbers and status both come from meta.P, so this sheet introduces no figure of its own.
+    """
+    by_id = {p["id"]: p for p in meta.P}
+    missing = [i for _, _, ids in FIELDS for i in ids if i not in by_id]
+    if missing:
+        raise SystemExit(f"FIELDS names projects that do not exist: {missing}")
+    placed = {i for _, _, ids in FIELDS for i in ids}
+    unplaced = [p["id"] for p in meta.P if p["id"] not in placed]
+    if unplaced:
+        raise SystemExit(f"projects missing from FIELDS: {unplaced}")
+
+    cols = []
+    for label, sub, ids in FIELDS:
+        rows = []
+        for i in ids:
+            p = by_id[i]
+            stats = p.get("stats", [])
+            num = f'<span class="fnum">{html.escape(stats[0][0])}</span>' if stats else ""
+            unit = html.escape(stats[0][1]) if stats else ""
+            word, cls = STATUS.get(p["tag"][1], ("", "s-plan"))
+            pill = f'<span class="fpill {cls}">{word}</span>' if word else ""
+            rows.append(f'<a href="#{i}"><b>{html.escape(p["title"])}</b>{num}'
+                        f'<span class="fmeta">{pill}<span>{unit}</span></span></a>')
+        cols.append(f'<div class="fcol"><h3>{html.escape(label)}</h3>'
+                    f'<p class="fsub">{html.escape(sub)}</p>{"".join(rows)}</div>')
+    return f'<div class="fmap">{"".join(cols)}</div>'
+
+
 def head(num: str, title: str, lede: str = "", kicker: str = "") -> str:
     k = f'<p class="kicker">{kicker}</p>' if kicker else ""
     n = f'<span class="num">{num}</span>' if num else ""
@@ -253,6 +299,14 @@ def main() -> None:
                  ("contact", "Contact", "Email, GitHub, ORCID.")]
     toc = "".join(f'<a href="#{i}"><span class="i">{n:02d}</span><div><b>{t}</b><span>{d}</span></div></a>'
                   for n, (i, t, d) in enumerate(toc_rows, 1))
+    at_glance = sheet("glance", "At a glance",
+                      head("", "At a glance",
+                           f"All {len(meta.P)} projects on this page, filed under the "
+                           f"{len(FIELDS)} disciplines a reviewer would put them in, each with the "
+                           "one number that carries it. Click any row for the full write-up, "
+                           "including what is only simulated and what is still a plan.")
+                      + glance(), "div")
+
     contents = sheet("contents", "Contents",
                      head("", "Contents",
                           f"{len(meta.P)} projects, {len(cv.PAPERS)} manuscripts and the record behind them.")
@@ -304,7 +358,7 @@ def main() -> None:
 
     page = (SRC / "app_shell.html").read_text(encoding="utf-8")
     page = page.replace("{{NAV}}", nav)
-    page = page.replace("{{MAIN}}", "\n".join([cover, contents, about] + secs + [papers, awards, contact]))
+    page = page.replace("{{MAIN}}", "\n".join([cover, at_glance, contents, about] + secs + [papers, awards, contact]))
     OUT.write_text(page, encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size:,} bytes), {n - 1} project sheets")
 
