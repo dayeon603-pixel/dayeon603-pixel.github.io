@@ -132,6 +132,10 @@ a{color:var(--navy)}
 
 /* ---------- figures ---------- */
 .figs{display:flex;flex-direction:column;gap:clamp(14px,2.2vw,22px)}
+.drawing{margin-top:clamp(20px,2.8vw,32px);display:flex;flex-direction:column;gap:clamp(20px,3vw,32px)}
+.drawing figure,.drawing .fg{margin:0;padding:0;background:none;border:0;box-shadow:none}
+.drawing .fg img{border:1px solid var(--hair);border-radius:0}
+.drawing figcaption,.drawing .fg figcaption{margin-top:10px;font-style:normal;font-size:.86rem;line-height:1.55;color:var(--grey);max-width:76ch;padding:0;background:none;text-align:left}
 figure.fg{margin:0;background:var(--card);border:1px solid var(--hair);border-radius:3px;
   padding:clamp(10px,1.5vw,16px)}
 figure.fg img,figure.fg svg{width:100%;height:auto;border-radius:2px}

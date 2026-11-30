@@ -38,6 +38,10 @@ TRACKS = [
      "Systems whose decisions have to survive an audit: deterministic rules, signed records, "
      "leakage checks and fairness gates.",
      [("korean-pim", "olyak"), ("caravan", "ganeumja")]),
+    ("Interfaces and embodied systems",
+     "Hardware designed to the part number and simulated to the point where it fails, so the "
+     "failure is on paper before it is in metal.",
+     [("neuroswarm",), ("atsi",)]),
 ]
 
 NULLS = [
@@ -75,12 +79,15 @@ def card(ids: tuple[str, ...], bodies: dict[str, str], n: int, P: dict[str, dict
     if len(ids) > 1:
         title += ' <span class="with">with ' + html.escape(P[ids[1]]["title"]) + "</span>"
 
-    figs = []
+    # A drawing wider than 2:1 is unreadable in the side column, so it runs the
+    # full width of the card instead. Narrow figures stay beside the text.
+    figs, wide = [], []
     if lead.get("chart"):
         figs.append(B.CHARTS[lead["chart"]]())
-    for f in lead.get("figs", [])[:1]:
-        figs.append(B.figure(f'<img src="{B.BASE}img/{f[0]}" width="{f[1]}" height="{f[2]}" '
-                             f'loading="lazy" alt="{html.escape(f[3])}">', f[4]))
+    for f in lead.get("figs", [])[:2]:
+        img = B.figure(f'<img src="{B.BASE}img/{f[0]}" width="{f[1]}" height="{f[2]}" '
+                       f'loading="lazy" alt="{html.escape(f[3])}">', f[4])
+        (wide if f[1] / f[2] >= 2.0 else figs).append(img)
 
     links, stats, blocks = [], [], []
     for j, i in enumerate(ids):
@@ -99,6 +106,7 @@ def card(ids: tuple[str, ...], bodies: dict[str, str], n: int, P: dict[str, dict
              + f'<p class="tag">{html.escape(lead["tag"][0])}</p>'
              + (f'<div class="linkrow">{linkrow}</div>' if linkrow else "")
              + f'<div class="grid{"" if right else " one"}">{left}{right}</div>'
+             + (f'<div class="drawing">{"".join(wide)}</div>' if wide else "")
              + B.strip(stats[:4]))
     return B.sheet("f-" + ids[0], lead["title"], inner)
 
@@ -154,7 +162,8 @@ def main() -> None:
     used: set[str] = set()
     track_blocks, n = [], 1
     for t, (label, lede, cards) in enumerate(TRACKS, 1):
-        heads = B.sheet(f"track{t}", label,
+        # No ghost watermark on a track divider: the long titles collide with the kicker.
+        heads = B.sheet(f"track{t}", "",
                         B.head("", label, lede, f"Track {t:02d} &middot; {len(cards)} builds"), "div")
         block = [heads]
         for ids in cards:
@@ -172,14 +181,15 @@ def main() -> None:
     nav = "".join(f'<a href="#{i}">{l}</a>' for i, l in
                   [("manuscripts", "Manuscripts"), ("track1", "Calibration"),
                    ("track2", "Physical"), ("track3", "Verifiable"),
-                   ("integrity", "Null results"), ("workbench", "Workbench")])
+                   ("track4", "Interfaces"), ("integrity", "Null results"),
+                   ("workbench", "Workbench")])
     nav += '<a href="../index.html">Full portfolio &rarr;</a>'
 
     page = (B.SRC / "app_shell.html").read_text(encoding="utf-8")
     page = page.replace("{{TITLE}}", "Dayeon Kang &mdash; Research")
     page = page.replace("{{DESC}}", "Research portfolio: calibration and machine metacognition, "
-                        "thermal and physical modelling, and verifiable systems. Manuscripts, six "
-                        "flagship builds with their verification, and the null results.")
+                        "thermal and physical modelling, verifiable systems and embodied interfaces. "
+                        "Manuscripts, eight flagship builds with their verification, and the null results.")
     page = page.replace("{{OGDESC}}", "Calibration, thermal modelling and verifiable systems.")
     page = page.replace("{{OGURL}}", "https://dayeon603-pixel.github.io/research/")
     page = page.replace("{{MARK}}", "RESEARCH 2026")
