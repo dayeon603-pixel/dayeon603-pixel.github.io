@@ -287,11 +287,21 @@ def main() -> None:
     if abs(r - printed["r"]) > 5e-4 or abs(p - printed["p"]) > 5e-4:
         raise ValueError("recomputed statistics disagree with v3_analysis.json")
 
+    # The bootstrap interval printed on the figure is the one RECORDED in
+    # v3_analysis.json, not a fresh resample. Both are 10,000 draws from the same
+    # seven points, so a fresh run lands a few hundredths away purely on the RNG
+    # stream, and the figure would then disagree with the analysis of record.
+    # Recompute anyway and fail if the two are further apart than Monte-Carlo
+    # error on n = 7 can explain.
+    b_lo, b_hi = (float(v) for v in doc["robustness"]["global"]["bootstrap_ci95"])
     boots, dropped = bootstrap_r(acc, tdr, rng)
-    b_lo, b_hi = np.percentile(boots, [100 * ALPHA / 2, 100 * (1 - ALPHA / 2)])
+    c_lo, c_hi = np.percentile(boots, [100 * ALPHA / 2, 100 * (1 - ALPHA / 2)])
+    LOG.info("recorded bootstrap CI [%.4f, %.4f]; this run [%.4f, %.4f] (%d dropped)",
+             b_lo, b_hi, c_lo, c_hi, dropped)
+    if abs(c_lo - b_lo) > 0.05 or abs(c_hi - b_hi) > 0.05:
+        raise ValueError("bootstrap CI disagrees with v3_analysis.json beyond resampling noise")
     loo = [pearson(np.delete(acc, i), np.delete(tdr, i))[0] for i in range(len(ms))]
-    LOG.info("bootstrap CI [%.4f, %.4f] (%d dropped)  LOO r in [%.4f, %.4f]",
-             b_lo, b_hi, dropped, min(loo), max(loo))
+    LOG.info("LOO r in [%.4f, %.4f]", min(loo), max(loo))
 
     rows: list[tuple[str, float, float, float, str, float]] = [
         ("overall\n(Fisher-transformed\ninterval)", r, lo, hi, "main", MAIN_Y),

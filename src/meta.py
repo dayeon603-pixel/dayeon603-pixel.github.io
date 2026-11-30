@@ -12,7 +12,7 @@ TABS = [
 P = [
  dict(id="metamirage", short='A benchmark that asks whether a model knows it is about to be wrong.', stats=[('r = −0.84', 'correlation'), ('7', 'models'), ('50 pairs', 'tasks')], sec="research", title="MetaMirage", tag=("Submitted April 2026. Code and data public","t-built"),
   tagline="A benchmark that asks whether a language model notices a hidden flaw before it answers.",
-  chart="mm", links=[("Live dashboard","https://dayeon603-pixel.github.io/MetaMirage/dashboard.html"),("Repository","https://github.com/dayeon603-pixel/MetaMirage")],
+  chart="mm", links=[("Benchmark results","https://dayeon603-pixel.github.io/research/metamirage/"),("Submitted dashboard","https://dayeon603-pixel.github.io/MetaMirage/dashboard.html"),("Repository","https://github.com/dayeon603-pixel/MetaMirage")],
   figs=[
         ('fig_mm_signflip.jpg',2000,819,
          'Three panels: trap detection against accuracy with a fitted line and confidence band, per-model intervals, and a forest plot of correlations by task family',

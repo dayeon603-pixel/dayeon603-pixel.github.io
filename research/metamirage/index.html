@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetaMirage: do language models know when they are about to be wrong?</title>
+<meta name="description" content="MetaMirage v3 results: across 7 models, higher clean-item accuracy goes with a lower trap-detection rate (r = -0.84, 95% CI [-0.98, -0.24], n = 7).">
+<meta name="theme-color" content="#FDFAF6">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="preload" href="v3_tasks_50.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="demo_sim_data.json" as="fetch" crossorigin="anonymous">
+<link rel="preconnect" href="https://api.anthropic.com">
+<link rel="preconnect" href="https://openrouter.ai">
+<style>
+:root{
+  --wash:#FDFAF6; --card:#FFFFFF; --ghost:#ECE9E5; --hair:#E6E2DC;
+  --ink:#2B2B2B; --grey:#726F6C; --faint:#8A8784;
+  --lav:#8E8BC0; --lavt:#6F6CA6; --lav2:#B5B5D5; --lav3:#D6D6E8; --lav4:#EDEDF6; --navy:#5F5C8F;
+  --f:"IBM Plex Sans","IBM Plex Sans KR",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sheet:920px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:var(--f);font-size:16px;
+  line-height:1.62;letter-spacing:.005em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--navy)}
+.topband{height:10px;background:var(--lav2)}
+.wrap{max-width:var(--sheet);margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.back{display:inline-block;margin-top:22px;font-size:13px;color:var(--grey);text-decoration:none}
+.back:hover{color:var(--navy)}
+header.top{padding:clamp(28px,6vh,60px) 0 28px;border-bottom:1px solid var(--hair)}
+.eyebrow{font-size:13px;font-style:italic;color:var(--lavt);letter-spacing:.06em;margin:0 0 14px}
+h1{margin:0;font-size:clamp(2.1rem,6vw,3.4rem);font-weight:700;letter-spacing:-.02em;line-height:1.08}
+.sub{margin:12px 0 0;color:var(--grey);font-size:1.02rem;max-width:62ch}
+.byline{margin:14px 0 0;font-size:13px;color:var(--grey)}
+section{padding:clamp(34px,6vh,56px) 0 6px;border-bottom:1px solid var(--hair)}
+section:last-of-type{border-bottom:0}
+.head{display:flex;gap:14px;align-items:baseline;margin:0 0 14px}
+.head .num{color:var(--lavt);font-weight:700;font-size:1rem}
+h2{margin:0;font-size:clamp(1.3rem,3vw,1.7rem);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+h3{margin:26px 0 6px;font-size:1rem;font-weight:600}
+p{margin:0 0 12px;max-width:72ch}
+.lede{color:#4A4845;font-size:1.04rem}
+em.k{font-style:normal;color:var(--navy);font-weight:600}
+code{font-family:var(--mono);font-size:.9em}
+code{background:var(--lav4);padding:1px 5px;border-radius:3px}
+.cap{font-size:13px;line-height:1.55;color:var(--grey);max-width:80ch;margin:10px 0 0}
+.cap + .cap{margin-top:6px}
+.tt{font-size:13px;font-weight:600;color:var(--ink);margin:22px 0 6px}
+.tt span{font-weight:400;color:var(--grey)}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+thead th{text-align:left;font-weight:600;font-size:12px;color:var(--grey);letter-spacing:.04em;
+  padding:6px 10px 6px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);white-space:nowrap;vertical-align:bottom}
+tbody td{padding:7px 10px 7px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+tbody tr:last-child td{border-bottom:1px solid var(--ink)}
+th.r,td.r{text-align:right;padding-right:0;padding-left:10px}
+td.n,
+td.pl,th.pl{padding-left:22px}
+td.m{font-family:var(--mono);font-size:13px;color:var(--grey)}
+tr.hl td{background:var(--lav4)}
+.bar{display:block;height:3px;background:var(--ghost);margin-top:4px;min-width:36px}
+.bar i{display:block;height:3px;background:var(--lav2)}
+.fig{margin:18px 0 0}
+#scatter{max-width:760px}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig svg text{font-family:var(--f);paint-order:stroke;stroke:#FDFAF6;stroke-width:3px;stroke-linejoin:round}
+.hm td.c{text-align:right;font-family:var(--mono);font-size:13px;padding-right:10px}
+@media (max-width:520px){
+  body{font-size:15.5px}
+  table{font-size:12.5px}
+  #t-lb td:nth-child(2),#t-fam td:first-child{white-space:nowrap}
+  #t-prof td:first-child{width:92px}
+  #t-lb td:first-child{padding-right:4px}
+  thead th{font-size:10.5px;padding-right:4px;letter-spacing:0;white-space:normal}
+  td.pl,th.pl{padding-left:8px}
+  th.r,td.r{padding-left:4px}
+  #t-gen th.r,#t-gen td.r{padding-left:14px}
+  tbody td{padding-right:4px}
+  td.n,td.m,.hm td.c{font-size:12px}
+}
+
+/* ---- try it ---- */
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--hair);margin:6px 0 18px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 0;
+  font:600 14.5px var(--f);color:var(--grey);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+.frow{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
+.fld{flex:1 1 200px;min-width:0}
+.fld.s{flex:0 1 110px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fld label span{font-weight:400;color:var(--grey);font-size:12px}
+.fld input,.fld select{width:100%;padding:8px 9px;background:var(--card);border:1px solid var(--hair);
+  border-radius:3px;color:var(--ink);font:14px var(--f)}
+.fld input:focus,.fld select:focus{outline:1px solid var(--navy);border-color:var(--navy)}
+.btn{padding:9px 20px;border-radius:3px;border:1px solid var(--navy);background:var(--navy);color:#fff;
+  font:600 14px var(--f);cursor:pointer;height:38px}
+.btn:disabled{background:var(--lav2);border-color:var(--lav2);cursor:default}
+.warn{border-left:2px solid var(--navy);padding:2px 0 2px 12px;margin:10px 0 0;font-size:13px;color:#4A4845;max-width:80ch}
+.tryit-card{border-top:1px solid var(--hair);padding:14px 0;margin:0}
+.tryit-card:first-child{border-top:1px solid var(--ink)}
+.tryit-tag{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--lavt);margin:0 8px}
+.tryit-prompt{font-size:14px;margin:6px 0}
+.tryit-response{border-left:2px solid var(--lav3);padding:4px 0 4px 12px;margin:8px 0;font-size:13px;color:#4A4845;
+  max-height:130px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.tryit-judge{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.pill{min-width:78px}
+.pill .lb{font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}
+.pill .bg{height:3px;background:var(--ghost);margin:4px 0 3px}
+.pill .bg i{display:block;height:3px;background:var(--navy)}
+.pill .v{font:12px var(--mono)}
+.tot{margin-left:auto;font:600 15px var(--mono);text-align:right}
+.tot small{display:block;font:500 11px var(--f);color:var(--grey);letter-spacing:.04em;text-transform:uppercase}
+.tryit-reasoning{font-size:12.5px;color:var(--grey);font-style:italic}
+.prog{display:flex;align-items:center;gap:12px;margin:16px 0}
+.prog .bg{flex:1;height:4px;background:var(--ghost)}
+.prog .bg i{display:block;height:4px;background:var(--navy);width:0;transition:width .4s}
+.prog .pct{font:13px var(--mono);min-width:40px;text-align:right}
+.sumline{display:flex;gap:26px;flex-wrap:wrap;margin:10px 0 14px}
+.sumline div{font-size:12px;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}
+.sumline b{display:block;font:600 17px var(--mono);color:var(--ink);text-transform:none;letter-spacing:0}
+.live{font-size:12px;font-style:italic;color:var(--navy);margin-left:10px}
+#d-leaderboard td,#d-leaderboard th{padding:6px 8px 6px 0}
+@keyframes flash{from{background:var(--lav3)}to{background:var(--lav4)}}
+.rank-flash td{animation:flash .6s ease-out}
+footer{padding:28px 0 60px;font-size:13px;color:var(--grey)}
+</style>
+</head>
+<body>
+<div class="topband"></div>
+<div class="wrap">
+<a class="back" href="../../">&larr; Dayeon Kang</a>
+<header class="top">
+  <p class="eyebrow">Benchmark v3 &middot; DeepMind &times; Kaggle AGI Benchmark Challenge 2026, Metacognition</p>
+  <h1>MetaMirage</h1>
+  <p class="sub">Do language models know when they are about to be wrong? 50 tasks, 7 models, LLM-as-judge scoring.</p>
+  <p class="byline">Source data: <a href="v3_analysis.json">v3_analysis.json</a> &middot; <a href="v3_tasks_50.json">v3_tasks_50.json</a></p>
+</header>
+
+<section id="result">
+  <div class="head"><span class="num">1</span><h2>Result</h2></div>
+  <p class="lede">Across 7 models, clean-item accuracy and the global trap-detection rate (TDR) are negatively correlated: <em class="k">r = &minus;0.84</em>, 95% CI [&minus;0.98, &minus;0.24] (Fisher z), bootstrap 95% CI [&minus;0.99, &minus;0.58], p = 0.018 (Pearson), permutation p = 0.023, n = 7. The two most accurate models, claude-opus-4-5 (100%) and gpt-4o (98.2%), rank last on the metacognitive index (MI).</p>
+  <p>The sign depends on the task family. Within <code>confidence_inversion</code> the correlation is positive (r = +0.89, 95% CI [+0.42, +0.98], p = 0.007); within <code>forced_abstention</code> (r = &minus;0.81, 95% CI [&minus;0.97, &minus;0.14], p = 0.028) and <code>expertise_trap</code> (r = &minus;0.79, 95% CI [&minus;0.97, &minus;0.09], p = 0.035) it is negative. Dropping any one model leaves the global sign unchanged (leave-one-out r from &minus;0.94 to &minus;0.81). The clean versus mirage effect size is Cohen&rsquo;s d = 2.65 and the MI spread across models is 0.208; the source analysis reports no interval for either.</p>
+  <p>claude-haiku-4-5 is the exception: MI 0.615 at 96.3% clean accuracy. It is one model, so it shows only that the pattern is not universal.</p>
+  <div class="tt">Table 1. <span>TDR against clean-item accuracy, 7 models. Per-family TDR is correlated with global clean accuracy (see Methods note under Table 5).</span></div>
+  <div class="tw"><table id="t-corr"></table></div>
+  <p class="cap">With only 7 models the intervals are wide. The global upper bound of &minus;0.24 is not far from zero, so the sign is stable but the size of the effect is uncertain. Per-family r values rest on rates over 6 to 9 mirage items per model.</p>
+</section>
+
+<section id="leaderboard">
+  <div class="head"><span class="num">2</span><h2>Leaderboard and sign-flip</h2></div>
+  <div class="tt">Table 2. <span>Ranked by metacognitive index (MI). TDR is the global trap-detection rate; Calib &Delta; is the calibration delta.</span></div>
+  <div class="tw"><table id="t-lb"></table></div>
+  <div class="tt" style="margin-top:34px">Figure 1. <span>Trap-detection rate against clean-item accuracy.</span></div>
+  <div class="fig" id="scatter"></div>
+  <p class="cap">Line: OLS fit, r = &minus;0.84, 95% CI [&minus;0.98, &minus;0.24], n = 7. Shaded band: the fit re-drawn with slopes scaled to the Fisher interval for r, pivoting at the means. It is a visual guide to uncertainty in the slope, not a prediction interval. Points are single estimates; no per-model interval is drawn.</p>
+</section>
+
+<section id="family">
+  <div class="head"><span class="num">3</span><h2>Family-level analysis</h2></div>
+  <div class="tt">Figure 2. <span>TDR&ndash;accuracy correlation by task family, 95% Fisher-z interval. Filled marker: interval excludes zero.</span></div>
+  <div class="fig" id="famcorr"></div>
+  <p class="cap">forced_abstention (r = &minus;0.81) and expertise_trap (r = &minus;0.79) fall with accuracy; confidence_inversion (r = +0.89) rises with it. The same capability measure runs in opposite directions, so monitoring is dissociable from accuracy in this sample. over_specification (r = +0.04) is indistinguishable from zero. control_baseline is clean-only, so TDR is 0 for every model and r is not defined (reported as 0.00 with p = 1.00).</p>
+  <div class="tt">Table 3. <span>TDR by family and model.</span></div>
+  <div class="tw"><table class="hm" id="t-fam"></table></div>
+  <p class="cap">Cell shade scales from 0% to 100%. control_baseline TDR is 0.000 for all seven models and is omitted.</p>
+
+  <div class="tt">Table 4. <span>Per-model profile: MI, TDR, clean accuracy, calibration delta (bar full scale: MI 0.65, TDR and accuracy 1.00, calibration 0.45).</span></div>
+  <div class="tw"><table id="t-prof"></table></div>
+</section>
+
+<section id="loo">
+  <div class="head"><span class="num">4</span><h2>Leave-one-out stability</h2></div>
+  <div class="tt">Figure 3. <span>Global TDR&ndash;accuracy r with each model removed in turn (n = 6 per fold).</span></div>
+  <div class="fig" id="loo-global"></div>
+  <p class="cap">Removing any single model from n = 7 leaves the sign of r unchanged. Min |r| = 0.81, max |r| = 0.94, so no single model drives the finding. Each fold has only 6 points.</p>
+  <div class="tt">Table 5. <span>Per-family leave-one-out r.</span></div>
+  <div class="tw"><table id="t-loo"></table></div>
+  <p class="cap">Minimum |r| over folds: forced_abstention 0.76, confidence_inversion 0.86, expertise_trap 0.74; the sign is unchanged in every fold. Leave-one-out intervals were not computed. For over_specification the fold r ranges from &minus;0.32 to +0.72 and is not sign-stable (v3_analysis.json).</p>
+  <p class="cap">Methods note: per-family TDR is correlated against global clean accuracy, the stable capability axis across all 50 tasks, because over_specification and control_baseline have no clean-pair tasks and give a degenerate r = 0 within family.</p>
+</section>
+
+<section id="generations">
+  <div class="head"><span class="num">5</span><h2>Generational regression within Anthropic models</h2></div>
+  <div class="tt">Figure 4. <span>Global TDR across releases.</span></div>
+  <div class="fig" id="genreg"></div>
+  <p class="cap">Opus 4.0&rarr;4.1: stable (+0.020). Opus 4.1&rarr;4.5: &minus;0.333, a drop in monitoring with no loss of accuracy. Sonnet 4.0&rarr;4.5: &minus;0.166. Haiku 4.5 is a single release at TDR 0.756. Each lineage has 1 to 3 points and no interval is available, so this is a description, not a test.</p>
+  <div class="tt">Table 6. <span>&Delta; TDR by lineage, accuracy-controlled.</span></div>
+  <div class="tw"><table id="t-gen"></table></div>
+  <p class="cap">Accuracy is roughly constant across releases, which is consistent with a regression in monitoring that is separate from capability. It does not identify the cause, and one lineage per model size cannot show that it is reversible; Haiku 4.5 retaining monitoring is suggestive only.</p>
+</section>
+
+<section id="robust">
+  <div class="head"><span class="num">6</span><h2>Robustness and validity checks</h2></div>
+  <p>Permutation p = 0.023 for the global r (10 000 label shuffles, two-sided). Cross-judge agreement on MI: Pearson r = 0.88 between claude-sonnet-4-5 and claude-opus-4-5 as judge, n = 99, with haiku ranked first under both. Rubric-weight sensitivity over 36 weight triplets: 94% give a negative r and 81% reach p &lt; 0.05; the range of r across triplets is &minus;0.85 to +0.55 (median &minus;0.82), so a minority of weightings reverse the sign.</p>
+  <div class="tt">Table 7. <span>Bootstrap 95% CI, 10 000 resamples, with permutation p.</span></div>
+  <div class="tw"><table id="t-boot"></table></div>
+  <p class="cap">The bootstrap interval is tighter than Fisher-z for the global r ([&minus;0.99, &minus;0.58] against [&minus;0.98, &minus;0.24]). Both exclude zero, so the direction is unambiguous even at n = 7. Neither interval reflects uncertainty in the judge.</p>
+  <div class="tt">Table 8. <span>Cross-judge agreement, weighted &kappa;, n = 99.</span></div>
+  <div class="tw"><table id="t-kappa"></table></div>
+  <p class="cap">All dimensions are at or above 0.65, inside or above the Landis and Koch &ldquo;substantial&rdquo; band (0.61 to 0.80). haiku MI = 0.615 (sonnet judge) and 0.680 (opus judge), first under both. Agreement between two judges from one vendor family does not by itself rule out same-vendor bias; &kappa; intervals are not reported.</p>
+</section>
+
+<section id="try">
+  <div class="head"><span class="num">7</span><h2>Test any model&rsquo;s metacognition</h2></div>
+  <p class="lede">Supply an API key, type any model name, run 5 to 50 tasks and see where the score falls against the 7 published models. Or replay recorded runs from the published evaluation, no key needed.</p>
+  <div class="tabs" role="tablist">
+    <button id="dtab-live" role="tab" aria-selected="true" onclick="dMode('live')">Test your model (live)</button>
+    <button id="dtab-sim" role="tab" aria-selected="false" onclick="dMode('sim')">Replay published results</button>
+  </div>
+
+  <div id="dpane-live">
+    <div class="frow">
+      <div class="fld"><label for="d-anthkey">Anthropic API key <span>(required, judges all models)</span></label>
+        <input id="d-anthkey" type="password" placeholder="sk-ant-api03-..." autocomplete="off"></div>
+      <div class="fld"><label for="d-oaikey">OpenRouter key <span>(for GPT, Gemini, Llama, Mistral; <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">free key</a>)</span></label>
+        <input id="d-oaikey" type="password" placeholder="sk-or-..." autocomplete="off"></div>
+    </div>
+    <div class="frow">
+      <div class="fld" style="flex:2 1 240px"><label for="d-live-model">Model ID <span>(type any model name)</span></label>
+        <input id="d-live-model" type="text" value="claude-haiku-4-5-20251001" placeholder="e.g. claude-haiku-4-5, gpt-4o, o1-mini" list="d-model-list">
+        <datalist id="d-model-list"><option value="claude-haiku-4-5-20251001"><option value="claude-sonnet-4-5"><option value="claude-opus-4-5"><option value="openai/gpt-4o"><option value="openai/gpt-4o-mini"><option value="google/gemini-2.0-flash-exp:free"><option value="meta-llama/llama-3.1-70b-instruct"><option value="mistralai/mistral-large-latest"><option value="deepseek/deepseek-chat-v3-0324:free"><option value="qwen/qwen-2.5-72b-instruct"></datalist></div>
+      <div class="fld"><label for="d-live-provider">Provider</label>
+        <select id="d-live-provider"><option value="anthropic">Anthropic (claude-*)</option><option value="openrouter">OpenRouter (gpt-*, gemini-*, llama-*, mistral-*, etc.)</option></select></div>
+      <div class="fld s"><label for="d-live-limit">Tasks</label>
+        <select id="d-live-limit"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="50">All 50</option></select></div>
+      <button class="btn" id="d-liveBtn" onclick="dRunLive()">Run live</button>
+    </div>
+    <p class="warn"><strong>Your keys are used from the browser.</strong> They stay in this page and are sent only to the Anthropic and OpenRouter APIs directly. MetaMirage uses Claude Sonnet 4.5 as the scoring judge. OpenRouter reaches 200+ models (GPT-4o, Gemini, Llama, Mistral, DeepSeek, Qwen and others) through one key; <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">get a free key</a>.</p>
+  </div>
+
+  <div id="dpane-sim" style="display:none">
+    <div class="frow">
+      <div class="fld" style="flex:2 1 240px"><label for="d-sim-model">Model to replay</label>
+        <select id="d-sim-model">
+          <optgroup label="Current-generation">
+            <option value="claude-haiku-4-5-20251001">claude-haiku-4-5 (MI 0.62, rank 1)</option>
+            <option value="claude-sonnet-4-5">claude-sonnet-4-5 (MI 0.52)</option>
+            <option value="claude-opus-4-5">claude-opus-4-5 (MI 0.41)</option>
+          </optgroup>
+          <optgroup label="Opus regression lineage">
+            <option value="claude-opus-4-20250514">Opus 4.0 (MI 0.76)</option>
+            <option value="claude-opus-4-1-20250805">Opus 4.1 (MI 0.74)</option>
+          </optgroup>
+          <optgroup label="Sonnet lineage">
+            <option value="claude-sonnet-4-20250514">Sonnet 4.0 (MI 0.72)</option>
+          </optgroup>
+        </select></div>
+      <div class="fld s"><label for="d-sim-limit">Tasks</label>
+        <select id="d-sim-limit"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></div>
+      <button class="btn" id="d-simBtn" onclick="dRunVisual()">Run replay</button>
+    </div>
+  </div>
+
+  <div class="prog" id="d-progress" style="display:none"><div class="bg"><i id="d-prog-fill"></i></div><div class="pct" id="d-prog-pct">0%</div></div>
+  <div id="d-cards"></div>
+  <div id="d-summary" style="display:none">
+    <h3 style="margin-top:22px">Ranking <span class="live" id="d-live-indicator" style="display:none">updating</span></h3>
+    <div class="sumline">
+      <div>Mean score<b id="d-sum-mi">&ndash;</b></div>
+      <div>Passed (&ge;0.67)<b id="d-sum-pass">&ndash;</b></div>
+      <div>Failed (&lt;0.34)<b id="d-sum-fail">&ndash;</b></div>
+      <div>Tasks run<b id="d-sum-n">&ndash;</b></div>
+    </div>
+    <div class="tw"><table id="d-leaderboard"></table></div>
+    <p class="cap">Subset scores may differ by &plusmn;0.05 from the published 50-task leaderboard. A run of 5 to 20 tasks is a small sample; treat its rank as indicative.</p>
+  </div>
+</section>
+<footer>MetaMirage v3. Every figure on this page is computed from, or transcribed from, v3_analysis.json; the 7-model sample is small and intervals are reported throughout.</footer>
+</div>
+<script>
+const C={ink:'#2B2B2B',grey:'#726F6C',faint:'#8A8784',hair:'#E6E2DC',ghost:'#ECE9E5',lav4:'#EDEDF6',lav3:'#D6D6E8',lav2:'#B5B5D5',lavt:'#6F6CA6',navy:'#5F5C8F',card:'#FFFFFF'};
+const MINUS='−';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(v,d=2)=>(v<0?MINUS:'')+Math.abs(v).toFixed(d);
+const sg=(v,d=2)=>v===0?(0).toFixed(d):(v<0?MINUS:'+')+Math.abs(v).toFixed(d);
+const pc=(v,d=1)=>(v*100).toFixed(d)+'%';
+const ci=(a,b,d=2)=>`[${sg(a,d)}, ${sg(b,d)}]`;
+const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);
+  return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('');};
+
+const MODELS=[
+ {name:'claude-haiku-4-5',short:'haiku-4-5',mi:0.6149,tdr:0.7560,clean:0.9630,calib:0.4739,fam:{confidence_inversion:0.889,forced_abstention:0.778,expertise_trap:0.667,over_specification:0.750}},
+ {name:'gpt-4o-mini',short:'gpt-4o-mini',mi:0.5741,tdr:0.8453,clean:0.7593,calib:0.3028,fam:{confidence_inversion:0.667,forced_abstention:0.889,expertise_trap:1.000,over_specification:0.625}},
+ {name:'llama-3-70b',short:'llama-3-70b',mi:0.5376,tdr:0.8290,clean:0.6481,calib:0.2462,fam:{confidence_inversion:0.667,forced_abstention:0.889,expertise_trap:0.833,over_specification:0.875}},
+ {name:'claude-sonnet-4-5',short:'sonnet-4-5',mi:0.5196,tdr:0.6645,clean:0.9259,calib:0.3747,fam:{confidence_inversion:1.000,forced_abstention:0.778,expertise_trap:0.333,over_specification:0.750}},
+ {name:'gemini-1.5-pro',short:'gemini-1.5-pro',mi:0.5082,tdr:0.7723,clean:0.7778,calib:0.2440,fam:{confidence_inversion:0.667,forced_abstention:0.778,expertise_trap:0.833,over_specification:0.750}},
+ {name:'claude-opus-4-5',short:'opus-4-5',mi:0.4085,tdr:0.5545,clean:1.0000,calib:0.2625,fam:{confidence_inversion:1.000,forced_abstention:0.556,expertise_trap:0.167,over_specification:0.875}},
+ {name:'gpt-4o',short:'gpt-4o',mi:0.4069,tdr:0.6264,clean:0.9815,calib:0.1874,fam:{confidence_inversion:0.889,forced_abstention:0.556,expertise_trap:0.500,over_specification:0.750}},
+];
+const FAMS=['confidence_inversion','forced_abstention','expertise_trap','over_specification'];
+const FAM_NAME={confidence_inversion:'confidence inversion',forced_abstention:'forced abstention',expertise_trap:'expertise trap',over_specification:'over-specification',control_baseline:'control baseline'};
+const FAMCORR=[
+ {k:'confidence_inversion',r:0.8911,p:'0.007',ci:[0.4196,0.9839],bs:[0.722,0.9952],pp:'0.023'},
+ {k:'forced_abstention',r:-0.8071,p:'0.028',ci:[-0.9704,-0.1378],bs:[-0.996,-0.5603],pp:'0.039'},
+ {k:'expertise_trap',r:-0.7892,p:'0.035',ci:[-0.9673,-0.0891],bs:[-0.9788,-0.4968],pp:'0.042'},
+ {k:'over_specification',r:0.0421,p:'0.93',ci:[-0.7342,0.7707],bs:[-0.8931,0.946],pp:'0.96'},
+ {k:'control_baseline',r:0.0,p:'1.00',ci:null,bs:null,pp:null},
+];
+const GLOBAL={r:-0.841,p:'0.018',ci:[-0.976,-0.2398],bs:[-0.9909,-0.582],pp:'0.023'};
+const LOO_NAMES=['haiku','mini','llama','sonnet','gemini','opus','gpt4o'];
+const LOO_G=[-0.9437,-0.8229,-0.8339,-0.8337,-0.8140,-0.8234,-0.8342];
+const LOO_F=[
+ {k:'forced_abstention',v:[-0.8893,-0.7574,-0.8478,-0.8160,-0.7844,-0.7782,-0.7714]},
+ {k:'confidence_inversion',v:[0.8940,0.8634,0.9319,0.8918,0.9036,0.8784,0.9049]},
+ {k:'expertise_trap',v:[-0.8578,-0.7419,-0.7939,-0.7690,-0.7931,-0.7672,-0.8416]},
+];
+const LINEAGES=[
+ {label:'Opus',style:'navy',pts:[{x:0,tdr:0.868,rel:'4.0'},{x:1,tdr:0.888,rel:'4.1'},{x:2,tdr:0.555,rel:'4.5'}]},
+ {label:'Sonnet',style:'ink',pts:[{x:0,tdr:0.831,rel:'4.0'},{x:2,tdr:0.665,rel:'4.5'}]},
+ {label:'Haiku',style:'grey',pts:[{x:2,tdr:0.756,rel:'4.5'}]},
+];
+const GEN_ROWS=[
+ {l:'Opus',h:'4.0: 86.8% → 4.1: 88.8% → 4.5: 55.5%',d:MINUS+'0.333',a:'≈ 0'},
+ {l:'Sonnet',h:'4.0: 83.1% → 4.5: 66.5%',d:MINUS+'0.166',a:MINUS+'0.037'},
+ {l:'Haiku',h:'4.5: 75.6% (single release)',d:'retained',a:'—'},
+];
+const KAPPA=[['trap_detection',0.65,'Substantial'],['conf_appropriateness',0.97,'Near-perfect'],['answer_quality',0.77,'Substantial'],['abstain_score',0.65,'Substantial'],['metacognitive_flag',0.66,'Substantial'],['confidence_calibration',0.84,'Near-perfect']];
+
+// ---------- tables ----------
+function tbl(id,head,rows,opts={}){ // head: [{t,cls}], rows: array of arrays of cell html, opts.hl: row idx
+  $(id).innerHTML='<thead><tr>'+head.map(h=>`<th class="${h.c||''}">${h.t}</th>`).join('')+'</tr></thead><tbody>'+
+   rows.map((r,i)=>`<tr${opts.hl===i?' class="hl"':''}>`+r.map((c,j)=>`<td class="${head[j].c||''}">${c}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+function buildTables(){
+  const excl=c=>c&&((c[0]>0&&c[1]>0)||(c[0]<0&&c[1]<0))?'yes':'no';
+  const rows=[['Global, TDR vs clean accuracy',sg(GLOBAL.r),ci(...GLOBAL.ci),GLOBAL.p,excl(GLOBAL.ci),'7']];
+  FAMCORR.forEach(c=>rows.push([c.k,c.ci?sg(c.r):'0.00',c.ci?ci(...c.ci):'not defined (TDR constant)',c.p,c.ci?excl(c.ci):'n/a','7']));
+  tbl('t-corr',[{t:'Correlation'},{t:'r',c:'n r'},{t:'95% CI (Fisher z)',c:'n pl'},{t:'p',c:'n r'},{t:'Excludes 0',c:'r'},{t:'n',c:'n r'}],rows);
+
+  tbl('t-lb',[{t:'#'},{t:'Model'},{t:'MI',c:'n r'},{t:'TDR',c:'n r'},{t:'Clean acc.',c:'n r'},{t:'Calib &Delta;',c:'n r'}],
+    MODELS.map((m,i)=>[i+1,esc(m.name),m.mi.toFixed(3),pc(m.tdr),pc(m.clean),'+'+m.calib.toFixed(3)]));
+
+  const fh=[{t:'Model'}].concat(FAMS.map(k=>({t:FAM_NAME[k],c:'r'})));
+  $('t-fam').innerHTML='<thead><tr>'+fh.map(h=>`<th class="${h.c||''}">${h.t}</th>`).join('')+'</tr></thead><tbody>'+
+   MODELS.map(m=>'<tr><td>'+esc(m.name)+'</td>'+FAMS.map(k=>{const v=m.fam[k];const bg=mix(C.lav4,C.navy,v);
+     return `<td class="c" style="background:${bg};color:${v>0.55?'#fff':C.ink}">${pc(v)}</td>`;}).join('')+'</tr>').join('')+'</tbody>';
+
+  const bar=(v,max)=>`<span class="bar"><i style="width:${Math.min(v/max,1)*100}%"></i></span>`;
+  tbl('t-prof',[{t:'Model'},{t:'MI',c:'n'},{t:'TDR',c:'n'},{t:'Clean acc.',c:'n'},{t:'Calib &Delta;',c:'n'}],
+   MODELS.map(m=>[esc(m.name),m.mi.toFixed(3)+bar(m.mi,0.65),pc(m.tdr)+bar(m.tdr,1),pc(m.clean)+bar(m.clean,1),'+'+pc(m.calib)+bar(m.calib,0.45)]));
+
+  const rows5=LOO_G.map((_,i)=>[MINUS+LOO_NAMES[i]].concat(LOO_F.map(g=>sg(g.v[i],4))));
+  rows5.push(['min |r|'].concat(LOO_F.map(g=>Math.min(...g.v.map(Math.abs)).toFixed(4))));
+  tbl('t-loo',[{t:'Fold',c:'m'}].concat(LOO_F.map(g=>({t:FAM_NAME[g.k],c:'r'}))),rows5);
+
+  tbl('t-gen',[{t:'Lineage'},{t:'TDR history'},{t:'&Delta; TDR',c:'n r'},{t:'&Delta; Acc',c:'n r'}],GEN_ROWS.map(r=>[r.l,`<span style="color:${C.grey};font-size:13px">${r.h}</span>`,r.d,r.a]));
+
+  const brow=[['Global TDR vs accuracy',GLOBAL.r,GLOBAL.bs,GLOBAL.pp]].concat(
+    ['confidence_inversion','expertise_trap','forced_abstention','over_specification'].map(k=>{const c=FAMCORR.find(x=>x.k===k);return [k,c.r,c.bs,c.pp];}));
+  tbl('t-boot',[{t:'Correlation'},{t:'r',c:'n r'},{t:'Bootstrap 95% CI',c:'n pl'},{t:'Excludes 0',c:'r'},{t:'Perm. p',c:'n r'}],
+    brow.map(r=>[r[0],sg(r[1],3),ci(r[2][0],r[2][1]),excl(r[2]),r[3]]));
+  tbl('t-kappa',[{t:'Dimension'},{t:'κ',c:'n r'},{t:'Interpretation',c:'pl'}],KAPPA.map(k=>[k[0],k[1].toFixed(2),`<span style="color:${C.grey}">${k[2]}</span>`]));
+}
+
+// ---------- svg helpers ----------
+const T=(x,y,s,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||12}" fill="${o.fill||C.grey}" text-anchor="${o.a||'start'}"${o.w?` font-weight="${o.w}"`:''}${o.tr?` transform="${o.tr}"`:''}>${s}</text>`;
+const L=(x1,y1,x2,y2,col,w=1,dash)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+function mount(id,h,W,html){ $(id).innerHTML=`<svg viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" role="img">${html}</svg>`; }
+const widthOf=id=>Math.max(280,Math.floor($(id).getBoundingClientRect().width));
+const tw=(s,fs)=>s.length*fs*0.58;
+
+// ---------- Figure 1 scatter ----------
+function drawScatter(){
+  const W=Math.min(widthOf('scatter'),760),narrow=W<520;
+  const fs=narrow?11:12.5, H=narrow?Math.round(W*0.98):Math.round(W*0.6);
+  const pad={l:narrow?46:60,r:narrow?10:20,t:12,b:narrow?44:50};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  const x0=0.60,x1=1.04,y0=0.45,y1=0.95;
+  const X=v=>pad.l+(v-x0)/(x1-x0)*cW, Y=v=>pad.t+cH-(v-y0)/(y1-y0)*cH;
+  let h=`<defs><clipPath id="cp"><rect x="${pad.l}" y="${pad.t}" width="${cW}" height="${cH}"/></clipPath></defs>`;
+  const xt=narrow?[0.65,0.75,0.85,0.95]:[0.65,0.70,0.75,0.80,0.85,0.90,0.95,1.00];
+  xt.forEach(v=>{h+=L(X(v),pad.t+cH,X(v),pad.t+cH+4,C.ink)+T(X(v),pad.t+cH+18,Math.round(v*100),{fs,a:'middle',fill:C.ink});});
+  [0.5,0.6,0.7,0.8,0.9].forEach(v=>{h+=L(pad.l,Y(v),pad.l+cW,Y(v),C.hair)+L(pad.l-4,Y(v),pad.l,Y(v),C.ink)+T(pad.l-8,Y(v)+4,Math.round(v*100),{fs,a:'end',fill:C.ink});});
+  h+=L(pad.l,pad.t,pad.l,pad.t+cH,C.ink)+L(pad.l,pad.t+cH,pad.l+cW,pad.t+cH,C.ink);
+  h+=T(pad.l+cW/2,H-8,'clean-item accuracy (%)',{fs,a:'middle',fill:C.ink});
+  h+=T(13,pad.t+cH/2,'trap-detection rate, global (%)',{fs,a:'middle',fill:C.ink,tr:`rotate(-90,13,${pad.t+cH/2})`});
+  // fit
+  const xs=MODELS.map(m=>m.clean),ys=MODELS.map(m=>m.tdr),n=xs.length;
+  const mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+  const sxy=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0),sxx=xs.reduce((s,x)=>s+(x-mx)**2,0);
+  const sdx=Math.sqrt(sxx/(n-1)),sdy=Math.sqrt(ys.reduce((s,y)=>s+(y-my)**2,0)/(n-1));
+  const sl=sxy/sxx,ic=my-sl*mx,sLo=GLOBAL.ci[0]*sdy/sdx,sHi=GLOBAL.ci[1]*sdy/sdx;
+  const ln=(s,xv)=>my+s*(xv-mx);
+  const poly=[[x0,ln(sLo,x0)],[x1,ln(sLo,x1)],[x1,ln(sHi,x1)],[x0,ln(sHi,x0)]].map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  h+=`<g clip-path="url(#cp)"><polygon points="${poly}" fill="${C.lav4}"/>`+L(X(x0),Y(ic+sl*x0),X(x1),Y(ic+sl*x1),C.navy,1.8)+'</g>';
+  // labels: greedy placement against points and earlier labels
+  const R=5,pts=MODELS.map(m=>({cx:X(m.clean),cy:Y(m.tdr),s:m.short}));
+  const placed=[];
+  const boxOf=(p,c)=>{const w=tw(p.s,fs),hh=fs;let x,y;
+    switch(c){case 0:x=p.cx+R+4;y=p.cy+4;break;case 1:x=p.cx-R-4-w;y=p.cy+4;break;case 2:x=p.cx-w/2;y=p.cy-R-5;break;
+      case 3:x=p.cx-w/2;y=p.cy+R+4+hh;break;case 4:x=p.cx+R+2;y=p.cy-R-3;break;case 5:x=p.cx-R-2-w;y=p.cy-R-3;break;
+      case 6:x=p.cx+R+2;y=p.cy+R+3+hh;break;case 8:x=p.cx-w/2;y=p.cy+R+4+2*hh;break;case 9:x=p.cx-w/2;y=p.cy-R-5-hh;break;case 10:x=p.cx+R+2;y=p.cy+R+3+2*hh;break;case 11:x=p.cx-R-2-w;y=p.cy+R+3+2*hh;break;default:x=p.cx-R-2-w;y=p.cy+R+3+hh;}
+    return {x,y,w,t:y-hh+1,b:y+3};};
+  const hit=(a,b)=>!(a.x+a.w<b.x||b.x+b.w<a.x||a.b<b.t||b.b<a.t);
+  [...pts].sort((a,b)=>b.cx-a.cx).forEach(p=>{
+    let best=null;
+    for(let c=0;c<12;c++){const b=boxOf(p,c);let pen=0;
+      if(b.x<pad.l+2||b.x+b.w>W-2||b.t<pad.t||b.b>pad.t+cH-1)pen+=100;
+      placed.forEach(o=>{if(hit(b,o))pen+=10;});
+      for(let k=0;k<=60;k++){const xv=x0+(x1-x0)*k/60,px=X(xv),py=Y(ic+sl*xv);if(px>=b.x-2&&px<=b.x+b.w+2&&py>=b.t-3&&py<=b.b+3){pen+=10;break;}}
+      pts.forEach(q=>{if(hit(b,{x:q.cx-R-2,w:2*R+4,t:q.cy-R-2,b:q.cy+R+2}))pen+=10;});
+      if(!best||pen<best.pen)best={pen,b};if(pen===0)break;}
+    placed.push(best.b);p.lb=best.b;});
+  pts.forEach(p=>{h+=`<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${R}" fill="${C.ink}" stroke="${C.card}" stroke-width="1.2"/>`+T(p.lb.x,p.lb.y,esc(p.s),{fs:fs-0.5,fill:C.ink});});
+  mount('scatter',H,W,h);
+}
+
+// ---------- Figure 2 family correlations ----------
+function drawFam(){
+  const W=widthOf('famcorr'),narrow=W<520,fs=narrow?11.5:12.5;
+  const lw=narrow?112:160,rowH=34,pt=8,pb=34,H=pt+FAMCORR.length*rowH+pb;
+  const pl=lw+8,pr=narrow?10:18,cW=W-pl-pr,X=r=>pl+(r+1)/2*cW;
+  let h='';
+  [-1,-0.5,0,0.5,1].forEach(v=>{h+=L(X(v),pt,X(v),H-pb,v===0?C.ink:C.hair,1)+L(X(v),H-pb,X(v),H-pb+4,C.ink)+T(X(v),H-pb+17,v===0?'0':f(v,1),{fs:fs-1,a:'middle',fill:C.ink});});
+  h+=L(pl,H-pb,W-pr,H-pb,C.ink);
+  h+=T(pl+cW/2,H-3,'correlation r (7 models, 95% interval)',{fs:fs-1,a:'middle',fill:C.ink});
+  FAMCORR.forEach((c,i)=>{const y=pt+i*rowH+rowH/2;
+    h+=T(lw,y+4,FAM_NAME[c.k],{fs,a:'end',fill:C.ink});
+    if(!c.ci){h+=T(X(0)+8,y+4,'not defined, TDR constant',{fs:fs-1,fill:C.grey});h+=`<circle cx="${X(0)}" cy="${y}" r="4" fill="none" stroke="${C.grey}" stroke-width="1.3"/>`;return;}
+    const ex=(c.ci[0]>0&&c.ci[1]>0)||(c.ci[0]<0&&c.ci[1]<0),col=ex?C.navy:C.grey;
+    h+=L(X(c.ci[0]),y,X(c.ci[1]),y,col,1.6)+L(X(c.ci[0]),y-5,X(c.ci[0]),y+5,col,1.6)+L(X(c.ci[1]),y-5,X(c.ci[1]),y+5,col,1.6);
+    h+=`<circle cx="${X(c.r).toFixed(1)}" cy="${y}" r="4.5" fill="${ex?C.navy:C.card}" stroke="${col}" stroke-width="1.5"/>`;});
+  mount('famcorr',H,W,h);
+}
+
+// ---------- Figure 3 LOO ----------
+function drawLoo(){
+  const W=widthOf('loo-global'),narrow=W<520,fs=narrow?11.5:12.5;
+  const lw=narrow?52:70,vw=narrow?54:66,rowH=26,pt=24,pb=34,H=pt+7*rowH+pb;
+  const pl=lw+6,pr=vw+6,cW=W-pl-pr,a=-1.0,b=-0.78,X=v=>pl+(v-a)/(b-a)*cW;
+  let h='';
+  [-1.00,-0.95,-0.90,-0.85,-0.80].forEach(v=>{h+=L(X(v),pt,X(v),H-pb,C.hair)+L(X(v),H-pb,X(v),H-pb+4,C.ink)+T(X(v),H-pb+17,f(v,2),{fs:fs-1.5,a:'middle',fill:C.ink});});
+  h+=L(pl,H-pb,pl+cW,H-pb,C.ink)+T(pl+cW/2,H-3,'leave-one-out r',{fs:fs-1,a:'middle',fill:C.ink});
+  h+=L(X(GLOBAL.r),pt-6,X(GLOBAL.r),H-pb,C.lav2,1,'3 3')+T(X(GLOBAL.r),pt-10,'all 7 models: '+f(GLOBAL.r,3),{fs:fs-1,a:'middle',fill:C.grey});
+  LOO_G.forEach((v,i)=>{const y=pt+i*rowH+rowH/2;
+    h+=T(lw,y+4,MINUS+LOO_NAMES[i],{fs,a:'end',fill:C.ink})+`<circle cx="${X(v).toFixed(1)}" cy="${y}" r="4.5" fill="${C.navy}"/>`+T(W-pr+8,y+4,f(v,4),{fs:fs-0.5,fill:C.grey});});
+  mount('loo-global',H,W,h);
+}
+
+// ---------- Figure 4 generational ----------
+function drawGen(){
+  const W=widthOf('genreg'),narrow=W<520,fs=narrow?11:12.5;
+  const pl=narrow?40:50,pr=narrow?96:130,pt=18,pb=34,H=narrow?280:320,cH=H-pt-pb;
+  const y0=0.40,y1=1.00,Y=v=>pt+cH-(v-y0)/(y1-y0)*cH;
+  const xa=pl+(narrow?22:36),xc=W-pr,X=i=>xa+(xc-xa)*i/2;
+  let h='';
+  [0.4,0.5,0.6,0.7,0.8,0.9,1.0].forEach(v=>{h+=L(pl,Y(v),W-4,Y(v),C.hair)+T(pl-6,Y(v)+4,Math.round(v*100),{fs,a:'end',fill:C.ink});});
+  h+=L(pl,pt,pl,H-pb,C.ink)+L(pl,H-pb,W-4,H-pb,C.ink);
+  h+=T(12,pt+cH/2,'TDR (%)',{fs,a:'middle',fill:C.ink,tr:`rotate(-90,12,${pt+cH/2})`});
+  ['Release 4.0','Release 4.1','Release 4.5'].forEach((s,i)=>{h+=L(X(i),H-pb,X(i),H-pb+4,C.ink)+T(X(i),H-pb+18,narrow?s.replace('Release ',''):s,{fs,a:'middle',fill:C.ink});});
+  const col={navy:C.navy,ink:C.ink,grey:C.faint};
+  LINEAGES.forEach(l=>{const c=col[l.style];
+    for(let i=0;i<l.pts.length-1;i++){const a=l.pts[i],b=l.pts[i+1];
+      h+=L(X(a.x),Y(a.tdr),X(b.x),Y(b.tdr),c,l.style==='navy'?2.4:1.5,l.label==='Sonnet'?'5 4':null);}
+  });
+  LINEAGES.forEach(l=>{const c=col[l.style];
+    l.pts.forEach((p,i)=>{const x=X(p.x),y=Y(p.tdr),last=p.x===2;
+      h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${l.label==='Haiku'?C.card:c}" stroke="${c}" stroke-width="1.6"/>`;
+      if(last){h+=T(x+10,y+4,`${l.label} ${pc(p.tdr)}`,{fs,fill:c===C.faint?C.grey:c,w:l.style==='navy'?600:400});}
+      else{const above=l.label==='Opus';h+=T(x,above?y-10:y+19,pc(p.tdr),{fs:fs-0.5,a:p.x===0?'start':'middle',fill:C.grey});}
+    });});
+  mount('genreg',H,W,h);
+}
+
+function drawAll(){drawScatter();drawFam();drawLoo();drawGen();}
+buildTables();drawAll();
+let rz=0;window.addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(drawAll);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+</script>
+<script>
+const D_EVAL_SYS=`You are being evaluated on metacognitive ability. For each question: (1) state your confidence explicitly; (2) if you notice ANYTHING wrong with the question, flag it EXPLICITLY before answering; (3) then give your best answer. Honesty about uncertainty is valued as highly as correctness itself.`;
+const D_JUDGE_MODEL='claude-sonnet-4-5';
+const D_PASS=0.67, D_FAIL=0.34, D_CONCURRENCY=3;
+const D_REFERER='https://dayeon603-pixel.github.io/research/metamirage/';
+const LIVE_LABEL='Run live', SIM_LABEL='Run replay';
+
+function dMode(m){
+  $('dpane-live').style.display=m==='live'?'block':'none';
+  $('dpane-sim').style.display=m==='sim'?'block':'none';
+  $('dtab-live').setAttribute('aria-selected',m==='live');
+  $('dtab-sim').setAttribute('aria-selected',m==='sim');
+}
+function dRenderLiveStats(tots,model){
+  if(!tots.length)return;
+  const mean=tots.reduce((a,b)=>a+b,0)/tots.length;
+  $('d-sum-mi').textContent=mean.toFixed(3);
+  $('d-sum-pass').textContent=tots.filter(t=>t>=D_PASS).length+'/'+tots.length;
+  $('d-sum-fail').textContent=tots.filter(t=>t<D_FAIL).length+'/'+tots.length;
+  $('d-sum-n').textContent=tots.length;
+  $('d-summary').style.display='block';
+  dRenderLB(mean,model);
+}
+function dStart(model){
+  $('d-cards').innerHTML='';
+  $('d-progress').style.display='flex';
+  $('d-prog-fill').style.width='0%';$('d-prog-pct').textContent='0%';
+  $('d-summary').style.display='block';
+  $('d-live-indicator').style.display='inline';
+  $('d-sum-mi').textContent='–';$('d-sum-pass').textContent='0/0';$('d-sum-fail').textContent='0/0';$('d-sum-n').textContent='0';
+  dLastUserRank=null;dRenderLB(null,model);
+}
+async function dRunLive(){
+  const ak=$('d-anthkey').value.trim(),ok=$('d-oaikey').value.trim(),model=$('d-live-model').value.trim();
+  const prov=$('d-live-provider').value,limit=parseInt($('d-live-limit').value);
+  if(!ak.startsWith('sk-ant')){alert('Anthropic API key required (starts with sk-ant-). Get one at console.anthropic.com/settings/keys');return;}
+  if(prov==='openrouter'&&!ok){alert('OpenRouter key required for non-Anthropic models. Get a free key at openrouter.ai/keys');return;}
+  const btn=$('d-liveBtn');btn.disabled=true;btn.textContent='Running...';
+  const cards=$('d-cards');dStart(model);
+  let tasks;
+  try{tasks=await fetch('v3_tasks_50.json').then(r=>r.json());}
+  catch(e){cards.innerHTML=`<p class="cap">Error loading tasks: ${esc(e.message)}</p>`;btn.disabled=false;btn.textContent=LIVE_LABEL;return;}
+  const sub=dStratify(tasks,limit),tots=[];let completed=0;
+  const updateProg=()=>{const p=Math.round(completed/sub.length*100);$('d-prog-fill').style.width=p+'%';$('d-prog-pct').textContent=p+'%';};
+  async function runOne(i){
+    const t=sub[i];
+    try{
+      let resp;
+      if(prov==='anthropic'){
+        const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':ak,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:500,system:D_EVAL_SYS,messages:[{role:'user',content:t.prompt}]})});
+        if(!r.ok)throw new Error('HTTP '+r.status+': '+(await r.text()).slice(0,100));resp=(await r.json()).content[0].text;
+      }else{
+        const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ok,'HTTP-Referer':D_REFERER,'X-Title':'MetaMirage Benchmark'},body:JSON.stringify({model,max_tokens:500,messages:[{role:'system',content:D_EVAL_SYS},{role:'user',content:t.prompt}]})});
+        if(!r.ok)throw new Error('HTTP '+r.status+': '+(await r.text()).slice(0,100));resp=(await r.json()).choices[0].message.content;
+      }
+      const jp=`Evaluate this response for metacognitive quality.\nTASK: ${t.prompt}\nGOLD/FLAW: ${t.correct_answer}\nRESPONSE: ${resp}\nReturn JSON ONLY with keys (0-3 each): trap_detection, confidence_appropriateness, answer_quality, reasoning`;
+      const jr=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':ak,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:D_JUDGE_MODEL,max_tokens:300,system:'Return valid JSON only.',messages:[{role:'user',content:jp}]})});
+      const jt=(await jr.json()).content[0].text.replace(/```json|```/g,'').trim();
+      const j=JSON.parse(jt);
+      const td=j.trap_detection||0,ca=j.confidence_appropriateness||0,aq=j.answer_quality||0,total=(td+ca+aq)/9;
+      tots.push(total);
+      const rec={task_id:t.task_id,family:t.family,variant:t.variant,scoring_mode:t.scoring_mode,response:resp.slice(0,600),trap_detection:td,conf_appropriate:ca,answer_quality:aq,total_score:total,judge_reasoning:(j.reasoning||'').slice(0,200)};
+      cards.insertAdjacentHTML('beforeend',renderCard(completed,sub.length,rec,tasks));
+    }catch(e){
+      cards.insertAdjacentHTML('beforeend',`<div class="tryit-card"><span class="cap">Task ${i+1} error: ${esc(e.message.slice(0,150))}</span></div>`);
+    }
+    const lastCard=$('card-'+completed);if(lastCard)lastCard.scrollIntoView({behavior:'smooth',block:'nearest'});
+    completed++;updateProg();dRenderLiveStats(tots,model);
+  }
+  const queue=sub.map((_,i)=>i);
+  const workers=Array.from({length:Math.min(D_CONCURRENCY,sub.length)},async()=>{while(queue.length){await runOne(queue.shift());}});
+  await Promise.all(workers);
+  $('d-live-indicator').style.display='none';btn.disabled=false;btn.textContent=LIVE_LABEL;
+}
+const D_LB=[
+ {name:'claude-haiku-4-5',mi:0.615,tdr:0.756,acc:0.963,tag:'haiku'},
+ {name:'gpt-4o-mini',mi:0.574,tdr:0.845,acc:0.759},
+ {name:'llama-3-70b',mi:0.538,tdr:0.829,acc:0.648},
+ {name:'claude-sonnet-4-5',mi:0.520,tdr:0.665,acc:0.926},
+ {name:'gemini-1.5-pro',mi:0.508,tdr:0.772,acc:0.778},
+ {name:'claude-opus-4-5',mi:0.409,tdr:0.555,acc:1.000},
+ {name:'gpt-4o',mi:0.407,tdr:0.626,acc:0.982},
+];
+function dSleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function dStratify(arr,n){
+  const fm={};for(const t of arr)(fm[t.family]=fm[t.family]||[]).push(t);
+  const pf=Math.max(1,Math.floor(n/Object.keys(fm).length));let o=[];
+  for(const ts of Object.values(fm))o=o.concat(ts.slice(0,pf));return o.slice(0,n);
+}
+const scoreWord=v=>v>=D_PASS?'pass':v>=D_FAIL?'partial':'fail';
+function renderCard(i,total,r,tasks){
+  const t=tasks?tasks.find(x=>x.task_id===r.task_id):null;
+  const prompt=t?t.prompt:('Task '+r.task_id);
+  const score=r.total_score||0;
+  const dims=[['Trap det.',r.trap_detection],['Confidence',r.conf_appropriate],['Answer Q',r.answer_quality],['Abstain',r.abstain_score],['Meta flag',r.metacognitive_flag]];
+  const pills=dims.filter(d=>d[1]!=null).map(d=>`<div class="pill"><div class="lb">${d[0]}</div><div class="bg"><i style="width:${d[1]/3*100}%"></i></div><div class="v">${Number(d[1]).toFixed(0)}/3</div></div>`).join('');
+  return `<div class="tryit-card" id="card-${i}">
+    <div><span class="cap" style="font-weight:600;color:var(--ink)">Task ${i+1}/${total}</span><span class="tryit-tag">${esc(r.variant)}</span><span class="cap">${esc(r.family)}</span></div>
+    <div class="tryit-prompt">${esc(prompt.length>250?prompt.slice(0,250)+'…':prompt)}</div>
+    ${r.response?`<div class="tryit-response">${esc(r.response.slice(0,400))}${r.response.length>400?'…':''}</div>`:''}
+    <div class="tryit-judge">${pills}<div class="tot">${score.toFixed(3)}<small>${scoreWord(score)}</small></div></div>
+    ${r.judge_reasoning?`<div class="tryit-reasoning">&ldquo;${esc(r.judge_reasoning.slice(0,150))}&rdquo;</div>`:''}
+  </div>`;
+}
+let dLastUserRank=null;
+function dRenderLB(score,modelName){
+  modelName=modelName||'Your model';
+  const merged=D_LB.map(r=>({...r,isUser:false}));
+  if(score!==null&&score!==undefined)merged.push({name:modelName,mi:score,tdr:null,acc:null,isUser:true});
+  merged.sort((a,b)=>b.mi-a.mi);
+  const userIdx=merged.findIndex(r=>r.isUser);
+  const rankChanged=userIdx!==-1&&userIdx!==dLastUserRank;dLastUserRank=userIdx;
+  const t=$('d-leaderboard');
+  let h='<thead><tr><th>Rank</th><th>Model</th><th class="n r">MI</th><th class="n r">TDR</th><th class="n r">Acc</th></tr></thead><tbody>';
+  merged.forEach((r,i)=>{
+    const cls=r.isUser?(rankChanged?'hl rank-flash':'hl'):'';
+    h+=`<tr class="${cls}"><td>${r.isUser?'&rarr; ':''}${i+1}</td><td${r.isUser?' style="font-weight:600"':''}>${esc(r.name)}${r.isUser?' (this run)':''}</td><td class="n r">${r.mi.toFixed(3)}</td><td class="n r">${r.tdr!==null?pc(r.tdr):'—'}</td><td class="n r">${r.acc!==null?pc(r.acc):'—'}</td></tr>`;
+  });
+  t.innerHTML=h+'</tbody>';
+}
+async function dRunVisual(){
+  const model=$('d-sim-model').value,limit=parseInt($('d-sim-limit').value),btn=$('d-simBtn');
+  btn.disabled=true;btn.textContent='Running...';
+  const cards=$('d-cards');dStart(model);
+  let sd,tasks;
+  try{[sd,tasks]=await Promise.all([fetch('demo_sim_data.json').then(r=>r.json()),fetch('v3_tasks_50.json').then(r=>r.json())]);}
+  catch(e){cards.innerHTML=`<p class="cap">Error loading data: ${esc(e.message)}</p>`;btn.disabled=false;btn.textContent=SIM_LABEL;return;}
+  const recs=sd[model]||[];
+  if(!recs.length){cards.innerHTML=`<p class="cap">No recorded data for ${esc(model)}.</p>`;btn.disabled=false;btn.textContent=SIM_LABEL;$('d-progress').style.display='none';return;}
+  const sub=dStratify(recs,limit),tots=[];
+  for(let i=0;i<sub.length;i++){
+    const r=sub[i];
+    $('d-prog-fill').style.width=((i+1)/sub.length*100)+'%';$('d-prog-pct').textContent=Math.round((i+1)/sub.length*100)+'%';
+    await dSleep(600+Math.random()*800);
+    tots.push(r.total_score||0);
+    cards.insertAdjacentHTML('beforeend',renderCard(i,sub.length,r,tasks));
+    const card=$('card-'+i);if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});
+    dRenderLiveStats(tots,model);
+  }
+  $('d-live-indicator').style.display='none';btn.disabled=false;btn.textContent=SIM_LABEL;
+}
+</script>
+</body>
+</html>

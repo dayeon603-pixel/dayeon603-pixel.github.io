@@ -149,7 +149,7 @@ def main() -> None:
                      '<div class="linkrow">'
                      '<a href="https://github.com/dayeon603-pixel" target="_blank" rel="noopener">GitHub &rarr;</a>'
                      '<a href="https://orcid.org/0009-0006-4481-0277" target="_blank" rel="noopener">ORCID 0009-0006-4481-0277 &rarr;</a>'
-                     '<a href="https://dayeon603-pixel.github.io/MetaMirage/dashboard.html" target="_blank" rel="noopener">Live dashboard &rarr;</a>'
+                     '<a href="metamirage/">MetaMirage benchmark &rarr;</a>'
                      '<a href="mailto:dayeon603@gmail.com">dayeon603@gmail.com &rarr;</a>'
                      '</div>')
 
