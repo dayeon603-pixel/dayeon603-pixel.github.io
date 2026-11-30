@@ -135,12 +135,46 @@ a{color:var(--navy)}
 .drawing{margin-top:clamp(20px,2.8vw,32px);display:flex;flex-direction:column;gap:clamp(20px,3vw,32px)}
 .drawing figure,.drawing .fg{margin:0;padding:0;background:none;border:0;box-shadow:none}
 .drawing .fg img{border:1px solid var(--hair);border-radius:0}
+/* A portrait image at full card width swamps the section it illustrates, so a
+   taller-than-wide figure is capped and left-aligned instead. */
+.drawing .fg.tall img{max-width:340px;margin-inline:0}
 .drawing figcaption,.drawing .fg figcaption{margin-top:10px;font-style:normal;font-size:.86rem;line-height:1.55;color:var(--grey);max-width:76ch;padding:0;background:none;text-align:left}
 figure.fg{margin:0;background:var(--card);border:1px solid var(--hair);border-radius:3px;
   padding:clamp(10px,1.5vw,16px)}
 figure.fg img,figure.fg svg{width:100%;height:auto;border-radius:2px}
 figure.fg.phone img{max-width:250px;margin-inline:auto}
 figcaption{margin-top:9px;font-size:12.5px;line-height:1.5;color:var(--grey)}
+
+/* ---------- plate index: the figures as a contact sheet ---------- */
+/* A research reader scans figures before prose. The index puts every drawing on
+   the first screen at thumbnail size and links each one to the card it belongs to.
+   Named .plates, NOT .plate: .plate is the skewed cover name slab. */
+.plates{margin-top:clamp(22px,3vw,34px);display:grid;gap:clamp(12px,1.6vw,18px);
+  grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}
+.plates a{display:flex;flex-direction:column;gap:9px;text-decoration:none;color:inherit}
+.plates .pimg{position:relative;background:var(--card);border:1px solid var(--hair);
+  border-radius:2px;overflow:hidden;aspect-ratio:4/3}
+.plates img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.plates .pimg.fit img{object-fit:contain;object-position:center;padding:6px;
+  background:var(--card)}
+.plates .pnum{position:absolute;top:0;left:0;z-index:1;padding:3px 7px;
+  font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#fff;background:var(--lavt)}
+.plates b{display:block;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink)}
+.plates span.pk{display:block;margin-top:3px;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint)}
+.plates a:hover .pimg{border-color:var(--lav)}
+.plates a:hover b{color:var(--navy)}
+@media (max-width:560px){.plates{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}
+
+/* ---------- workbench thumbnails ---------- */
+.wbench tbody th{position:relative}
+.wbench .wth{display:flex;gap:11px;align-items:flex-start}
+.wbench .wth .wtimg{flex:0 0 52px;width:52px;height:40px;border:1px solid var(--hair);
+  border-radius:2px;overflow:hidden;background:var(--card)}
+.wbench .wth .wtimg img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+/* A row without a figure keeps the slot, so the titles stay in one column. */
+.wbench .wth .wtimg.none{background:var(--ghost);border-style:dashed}
+@media (max-width:560px){.wbench .wth .wtimg{display:none}}
 
 /* ---------- check strip ---------- */
 .strip{display:flex;flex-wrap:wrap;gap:clamp(14px,2.6vw,34px);align-items:center;

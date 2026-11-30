@@ -59,8 +59,74 @@ NULLS = [
 ]
 
 
+# Figures this page shows outside the project cards, so card() does not repeat them.
+SKIP = {"hg_week.jpg", "synaptic.jpg"}
+
+# The two figures that carry the null results. A reviewer reads a claim of failure
+# more readily when the failure is plotted, so they sit in that section rather than
+# in a card. Each is keyed to the entry in NULLS it belongs to.
+NULL_FIGS = [
+    ("harvestguard", "hg_week.jpg"),
+    ("synaptic", "synaptic.jpg"),
+]
+
+# The figure index: a contact sheet on the first screen. Order is editorial, strongest
+# drawing first, and the label is written for the index rather than copied from the long
+# caption. Each entry is (image file, label, kicker, anchor). An anchor of the form
+# "f-<id>" is resolved to the card that project is rendered in, so a figure belonging to
+# a project that shares a card still points at the right place.
+PLATES = [
+    ("fig_mm_signflip.jpg", "The sign flip", "Metacognition", "metamirage"),
+    ("fig_aegis.jpg", "Wafer thermal design", "Thermal theory", "aegis"),
+    ("fig_hg_hw.jpg", "Cold-store pod in section", "Hardware design", "harvestguard"),
+    ("fig_ns_closeup.jpg", "Swarm module in section", "Hardware design", "neuroswarm"),
+    ("fig_at_sim.jpg", "Acoustic field, 24-element array", "Interfaces", "atsi"),
+    ("fig_hg_thermal3d.jpg", "Transient conduction, 36 crates", "Simulation", "harvestguard"),
+    ("icassp_spread.jpg", "Calibration gain against spread", "Calibration", "temperature"),
+    ("mm_generations.jpg", "Trap detection across generations", "Metacognition", "metamirage"),
+    ("ns_goal_hand.jpg", "The design target", "Render", "neuroswarm"),
+    ("felt_a.jpg", "Pin mask from a distance field", "Tactile display", "felt"),
+    ("caravan.jpg", "One screening run", "Verifiable systems", "caravan"),
+    ("ganeumja.jpg", "Error trade-off by group", "Fairness gate", "ganeumja"),
+    ("olyak.jpg", "Prototype screens", "Clinical rules", "olyak"),
+    ("hg_week.jpg", "The week the battery ran out", "Null result", "#integrity"),
+    ("synaptic.jpg", "The registered test I failed", "Null result", "#integrity"),
+]
+
+
 def by_id() -> dict[str, dict]:
     return {p["id"]: p for p in meta.P}
+
+
+def fig_dims(P: dict[str, dict]) -> dict[str, tuple[int, int, str]]:
+    """Every figure in meta.py by file name, with its width, height and alt text."""
+    out = {}
+    for p in meta.P:
+        for f in p.get("figs", []):
+            out[f[0]] = (f[1], f[2], f[3])
+    return out
+
+
+def plates(anchors: dict[str, str], dims: dict[str, tuple[int, int, str]]) -> str:
+    """The figure index. Fails loudly if a plate names a figure meta.py does not hold."""
+    cells = []
+    for n, (fn, label, kicker, target) in enumerate(PLATES, 1):
+        if fn not in dims:
+            raise KeyError(f"plate {n} names {fn}, which is not a figure in meta.py")
+        w, h, alt = dims[fn]
+        href = target if target.startswith("#") else "#" + anchors[target]
+        # A drawing much wider than the thumbnail is shown whole rather than cropped,
+        # so the plate reads as a drawing sheet instead of an unrecognisable detail.
+        fit = " fit" if w / h >= 2.0 else ""
+        cells.append(
+            f'<a href="{href}"><span class="pimg{fit}">'
+            f'<span class="pnum">{n:02d}</span>'
+            f'<img src="{B.BASE}img/{fn}" width="{w}" height="{h}" loading="lazy" '
+            f'alt="{html.escape(alt)}"></span>'
+            f'<span><b>{html.escape(label)}</b>'
+            f'<span class="pk">{html.escape(kicker)}</span></span></a>')
+    return ('<p class="group">Figures</p>'
+            f'<div class="plates">{"".join(cells)}</div>')
 
 
 def rows_relabelled(body: str) -> str:
@@ -81,13 +147,21 @@ def card(ids: tuple[str, ...], bodies: dict[str, str], n: int, P: dict[str, dict
 
     # A drawing wider than 2:1 is unreadable in the side column, so it runs the
     # full width of the card instead. Narrow figures stay beside the text.
+    #
+    # Every project in the group contributes its figures, not only the lead. When
+    # two projects share a card the second one's figure used to be dropped, which
+    # silently lost four drawings from this page. SKIP holds the figures that are
+    # shown elsewhere instead, so nothing appears twice.
     figs, wide = [], []
     if lead.get("chart"):
         figs.append(B.CHARTS[lead["chart"]]())
-    for f in lead.get("figs", [])[:2]:
-        img = B.figure(f'<img src="{B.BASE}img/{f[0]}" width="{f[1]}" height="{f[2]}" '
-                       f'loading="lazy" alt="{html.escape(f[3])}">', f[4])
-        (wide if f[1] / f[2] >= 2.0 else figs).append(img)
+    for i in ids:
+        for f in P[i].get("figs", []):
+            if f[0] in SKIP:
+                continue
+            img = B.figure(f'<img src="{B.BASE}img/{f[0]}" width="{f[1]}" height="{f[2]}" '
+                           f'loading="lazy" alt="{html.escape(f[3])}">', f[4])
+            (wide if f[1] / f[2] >= 2.0 else figs).append(img)
 
     links, stats, blocks = [], [], []
     for j, i in enumerate(ids):
@@ -118,8 +192,18 @@ def workbench(used: set[str], P: dict[str, dict]) -> str:
         s = p.get("stats", [])
         num = f'{html.escape(s[0][0])} <span>{html.escape(s[0][1])}</span>' if s else ""
         word, cls = B.STATUS.get(p["tag"][1], ("", "s-plan"))
-        rows.append(f'<tr><th scope="row"><a href="../index.html#{p["id"]}">'
-                    f'{html.escape(p["title"])}</a></th>'
+        # A row with a figure carries it as a thumbnail, so the table reads as a
+        # contact sheet rather than a wall of titles. Rows without one just indent.
+        fs = p.get("figs", [])
+        if fs:
+            f = fs[0]
+            thumb = (f'<span class="wtimg"><img src="{B.BASE}img/{f[0]}" width="{f[1]}" '
+                     f'height="{f[2]}" loading="lazy" alt=""></span>')
+        else:
+            thumb = '<span class="wtimg none" aria-hidden="true"></span>' 
+        rows.append(f'<tr><th scope="row"><span class="wth">{thumb}'
+                    f'<a href="../index.html#{p["id"]}">'
+                    f'{html.escape(p["title"])}</a></span></th>'
                     f'<td>{html.escape(p["short"])}</td>'
                     f'<td class="wnum">{num}</td>'
                     f'<td><span class="fpill {cls}">{word}</span></td></tr>')
@@ -139,6 +223,32 @@ def main() -> None:
     bodies = B.panels()
     P = by_id()
 
+    papers = B.sheet("manuscripts", "Manuscripts",
+                     B.head("", "Manuscripts and submissions",
+                            f"{len(cv.PAPERS)} manuscripts with their real status. Nothing here is "
+                            "described as published.")
+                     + B.rows_plain(list(cv.PAPERS)))
+
+    used: set[str] = set()
+    anchors: dict[str, str] = {}
+    track_blocks, n = [], 1
+    for t, (label, lede, cards) in enumerate(TRACKS, 1):
+        # No ghost watermark on a track divider: the long titles collide with the kicker.
+        heads = B.sheet(f"track{t}", "",
+                        B.head("", label, lede, f"Track {t:02d} &middot; {len(cards)} builds"), "div")
+        block = [heads]
+        for ids in cards:
+            used.update(ids)
+            # Every project in the group answers to the card's own anchor, so a plate
+            # for the second project of a pair still lands on the card that holds it.
+            for i in ids:
+                anchors[i] = "f-" + ids[0]
+            block.append(card(ids, bodies, n, P))
+            n += 1
+        track_blocks.append("\n".join(block))
+
+    dims = fig_dims(P)
+
     header = B.sheet("top-head", "Research",
                      '<div class="head"><h2>Dayeon Kang<br><span class="focus">Machine '
                      'metacognition &middot; thermal modelling &middot; verifiable systems</span></h2></div>'
@@ -151,32 +261,22 @@ def main() -> None:
                      '<a href="https://orcid.org/0009-0006-4481-0277" target="_blank" rel="noopener">ORCID 0009-0006-4481-0277 &rarr;</a>'
                      '<a href="metamirage/">MetaMirage benchmark &rarr;</a>'
                      '<a href="mailto:dayeon603@gmail.com">dayeon603@gmail.com &rarr;</a>'
-                     '</div>')
+                     '</div>'
+                     + plates(anchors, dims))
 
-    papers = B.sheet("manuscripts", "Manuscripts",
-                     B.head("", "Manuscripts and submissions",
-                            f"{len(cv.PAPERS)} manuscripts with their real status. Nothing here is "
-                            "described as published.")
-                     + B.rows_plain(list(cv.PAPERS)))
-
-    used: set[str] = set()
-    track_blocks, n = [], 1
-    for t, (label, lede, cards) in enumerate(TRACKS, 1):
-        # No ghost watermark on a track divider: the long titles collide with the kicker.
-        heads = B.sheet(f"track{t}", "",
-                        B.head("", label, lede, f"Track {t:02d} &middot; {len(cards)} builds"), "div")
-        block = [heads]
-        for ids in cards:
-            used.update(ids)
-            block.append(card(ids, bodies, n, P))
-            n += 1
-        track_blocks.append("\n".join(block))
-
+    nfigs = []
+    for pid, fn in NULL_FIGS:
+        f = next(x for x in P[pid]["figs"] if x[0] == fn)
+        cls = "fg tall" if f[2] > f[1] else "fg"
+        nfigs.append(B.figure(f'<img src="{B.BASE}img/{f[0]}" width="{f[1]}" '
+                              f'height="{f[2]}" loading="lazy" '
+                              f'alt="{html.escape(f[3])}">', f[4], cls))
     nulls = B.sheet("integrity", "Integrity",
                     B.head("", "Null results and corrections",
                            "The pass marks I missed and the mistakes I found in my own work. "
                            "They are on this page for the same reason the results are.")
-                    + B.rows_plain([(a, b) for a, b in NULLS]))
+                    + B.rows_plain([(a, b) for a, b in NULLS])
+                    + f'<div class="drawing">{"".join(nfigs)}</div>')
 
     nav = "".join(f'<a href="#{i}">{l}</a>' for i, l in
                   [("manuscripts", "Manuscripts"), ("track1", "Calibration"),
